@@ -1322,6 +1322,11 @@
     if (result.profile.key === "disengagement") {
       return "Tu décris une distance accrue vis-à-vis du travail ou des difficultés dans ton rapport à son utilité. Les raisons restent à explorer." + precisions;
     }
+    if (result.dominantDimensions.every((section) => section.score < 13)) {
+      const avecNiveau = result.dominantDimensions.map((section) => `${section.shortTitle.replace(/^[A-F] /, "").toLowerCase()} (${section.score >= 7 ? "à surveiller" : "bas"})`);
+      const liste = avecNiveau.length > 1 ? `${avecNiveau.slice(0, -1).join(", ")} et ${avecNiveau[avecNiveau.length - 1]}` : avecNiveau[0];
+      return `Rien ne ressort fortement. Le plus marqué : ${liste}. Ce sont des pistes à suivre, pas des causes démontrées.` + precisions;
+    }
     return `Tes réponses font ressortir notamment ${dominantNames}. Ce sont des pistes de discussion, pas des causes démontrées.` + precisions;
   }
 

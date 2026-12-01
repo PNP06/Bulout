@@ -876,7 +876,7 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
   const verdict = r.hasAlert ? { n: 3, t: "Un signal de sécurité est déclaré", d: "L’orientation dépend de la réponse concernée : consulte le message de sécurité ci-dessus, sans interpréter le score total." }
     : hautes.length >= 2 || tresHaute ? { n: 2, t: "Plusieurs manifestations ressortent", d: `${tresHaute && hautes.length < 2 ? `Un signe d'usure est très élevé (${nomsUsure([tresHaute])})` : `Plusieurs signes d'usure sont élevés en même temps : ${nomsUsure(hautes)}`}. Ce n'est pas un diagnostic, mais une raison d'agir dans les prochains jours et d'en parler à un médecin.` }
       : hautes.length === 1 ? { n: 1, t: "Un signe ressort nettement", d: `${cap(nomsUsure(hautes))} ressort ; les autres tiennent encore. C'est le bon moment pour agir, avant que l'usure s'installe.` }
-      : usureMax === 1 || sr.D.score >= 13 || sr.E.score >= 13 ? { n: 1, t: "Des éléments méritent attention", d: "Certaines réponses demandent de l’attention, sans être alarmantes. Les étapes montrent lesquelles et quoi en faire." }
+      : usureMax === 1 || sr.D.score >= 13 || sr.E.score >= 13 || tire || nFatigue || lache ? { n: 1, t: "Des éléments méritent attention", d: "Certaines réponses demandent de l’attention, sans être alarmantes. Les étapes montrent lesquelles et quoi en faire." }
         : { n: 0, t: "Peu de difficultés déclarées", d: "Ce questionnaire ne fait pas ressortir de difficultés fréquentes dans les domaines explorés. Il ne remplace pas une appréciation médicale ou professionnelle." };
   // Les trois cadrans = les trois jauges du schéma : ton travail, ta fatigue, les impacts. Chacun ouvre son étape.
   const cadran = (titre, n, mot, detail, aller) => {
