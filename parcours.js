@@ -1,6 +1,7 @@
 import { illustrations, schemaRapport, quatreApproches, COUVERTURE } from "./formation-illustrations.js";
 import { chapitres, examen, introduction, synthese, temps } from "./formation-contenu.js";
 import { dateLocale, dessiner, exporterPNG, lireDiplome } from "./diplome.js";
+import { stockageDisponible, sauvegardeActive, choisirSauvegarde, effacerMemoire, ecrireMemoire, lireMemoire, resumer, adresseReprise, sansAlertes } from "./memoire.js";
 
 const $ = (s, root = document) => root.querySelector(s);
 const formation = $("#espace-formation");
@@ -9,6 +10,9 @@ const questionnaire = $("#questionnaire");
 const rapport = $("#results");
 const form = $("#burnout-form");
 const vues = [formation, porte, questionnaire, rapport];
+// Sauvegarde automatique dans ce navigateur (memoire.js). null si le navigateur la refuse.
+const stockage = stockageDisponible();
+let pretAMemoriser = false;
 const format = "bull-out-progression-11";
 const reponsesReformulees = new Set(["A2","B1","B2","C2","C6","D2","D5","E6","F2","F4","F5","F6","G6","R3","R6"]);
 let acquis = new Set();
@@ -56,6 +60,10 @@ const SCHEMA_TEXTE = [
 const choixFichier = label => `<label class="resume-file">${label}<input type="file" data-import accept=".json,.png,application/json,image/png"></label>`;
 const statut = '<p class="file-status" role="status"></p>';
 const garder = '<button class="btn-save" type="button" data-save><span aria-hidden="true">↓</span> Enregistrer ma progression</button>';
+// Garder dans ce navigateur, ou non ; tout effacer (appareil partagé).
+const memoireHTML = () => stockage
+  ? `<div class="memoire-ctrl"><label class="memoire-auto"><input type="checkbox" data-memoire-auto${sauvegardeActive(stockage) ? " checked" : ""}> Garder ma progression dans ce navigateur</label><button type="button" class="memoire-effacer" data-memoire-effacer>Tout effacer de ce navigateur</button></div>`
+  : `<p class="memoire-ctrl memoire-off">Ce navigateur ne garde pas ta progression (navigation privée ou stockage bloqué). Pense au fichier.</p>`;
 const bouton = (href, label, cls = "primary") => `<a class="button ${cls}" href="${href}">${label}</a>`;
 const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -70,7 +78,7 @@ function rail(actif) {
   html += item("#synthese", "★", "Synthèse", false) + item("#quiz-final", "?", "Test final", bonnes === examen.length) + item("#diplome", "◇", "Ton diplôme", Boolean(dateDiplome));
   return `<aside class="fo-rail" aria-label="Sommaire de la formation"><p class="fo-rail-titre">La formation</p><ol>${html}</ol>
     <div class="fo-rail-prog"><span>${acquis.size} / ${chapitres.length} chapitres</span><i style="--p:${acquis.size / chapitres.length}"></i></div>
-    <div class="fo-rail-file">${garder}${choixFichier("Reprendre un fichier")}${statut}</div></aside>`;
+    <div class="fo-rail-file">${garder}${choixFichier("Reprendre un fichier")}${memoireHTML()}${statut}</div></aside>`;
 }
 
 // Rail de droite : « Dans cette page »
@@ -182,7 +190,7 @@ function chapitre(i) {
     </details>
     ${c.methode ? `<details class="fo-details fo-methode"><summary>Côté méthode : ce que Bull-Out reprend de ce chapitre, et ses limites</summary><ul>${c.methode.map(m => `<li>${m}</li>`).join("")}</ul><p><a href="methode.html">Toute la méthode et ses limites</a></p></details>` : ""}
     <details class="fo-sources"><summary>Sources de ce chapitre</summary><ul>${c.sources.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${t} ↗</a></li>`).join("")}</ul></details>
-    <div class="fo-pause"><p>Tu peux t’arrêter ici. « Enregistrer ma progression » télécharge un petit fichier pour reprendre plus tard, sur cet appareil ou un autre.</p>${garder}${statut}</div>
+    <div class="fo-pause"><p>Tu peux t’arrêter ici. ${stockage && sauvegardeActive(stockage) ? "Ta progression est gardée dans ce navigateur : en revenant sur cet appareil, tu reprends ici. " : ""}Pour reprendre sur un autre appareil, « Enregistrer ma progression » télécharge un petit fichier.</p>${garder}${memoireHTML()}${statut}</div>
     <p class="fo-suite">${c.suite}</p>
     <nav class="fo-pager" aria-label="Chapitres">${avant}${apres}</nav>`;
   return cadre(ancre(i), contenu, titres);
@@ -319,6 +327,7 @@ function afficher(focus = true) {
     vue.querySelector("h1")?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
   }
+  memoriser();
 }
 
 // Le sommaire de droite suit la lecture.
@@ -354,9 +363,35 @@ function telecharger(blob, nom) {
 }
 
 const controles = () => [...form.querySelectorAll('input[type="radio"]')].filter(r => !r.name.startsWith("alert"));
+// État courant, même forme pour le fichier et pour la mémoire du navigateur.
+// Les réponses sont gardées dès que le questionnaire est ouvert, même depuis un écran de la formation.
+function instantane() {
+  const reponses = ouvert ? sansAlertes(Object.fromEntries(controles().filter(r => r.checked).map(r => [r.name, r.value]))) : {};
+  return { format, versionFormation: VERSION_FORMATION, versionQuestions: "2026-11-rps-v1", versionBullshitometre: "2026-11-bs-v3", versionReactionHumour: "2026-11-hr-v2", versionReactionAbsurde: "2026-11-ra-v1", chapitres: [...acquis], bonnes, dateDiplome, ouvert, reponses };
+}
+
+// Sauvegarde automatique : appelée à chaque réponse, validation et changement d’écran.
+function memoriser() {
+  if (!pretAMemoriser || !stockage) return;
+  const ou = page.startsWith("#") ? page : "#questionnaire";
+  ecrireMemoire(stockage, instantane(), ou);
+}
+
+// « Recommencer » / « Tout effacer » : efface la copie du navigateur et remet l’onglet à zéro.
+function toutEffacer(el) {
+  if (!window.confirm("Effacer ta progression et tes réponses de ce navigateur, et recommencer à zéro ?\n\nSi tu veux pouvoir reprendre plus tard, enregistre d’abord un fichier.")) return;
+  effacerMemoire(stockage);
+  acquis = new Set(); bonnes = 0; dateDiplome = null; ouvert = false; prenom = "";
+  form.reset();
+  form.dispatchEvent(new Event("bullout:restored"));
+  document.querySelector(".memoire-retour")?.remove();
+  if (location.hash === "#formation") afficher(); else location.hash = "#formation";
+  const zone = $(".fo-rail-file .file-status", formation);
+  if (zone) zone.textContent = "Tout est effacé de ce navigateur.";
+}
+
 function enregistrer(btn) {
-  const reponses = questionnaire.hidden ? {} : Object.fromEntries(controles().filter(r => r.checked).map(r => [r.name, r.value]));
-  const progression = { format, versionFormation: VERSION_FORMATION, versionQuestions: "2026-11-rps-v1", versionBullshitometre: "2026-11-bs-v3", versionReactionHumour: "2026-11-hr-v2", versionReactionAbsurde: "2026-11-ra-v1", chapitres: [...acquis], bonnes, dateDiplome, ouvert, reponses };
+  const progression = instantane();
   telecharger(new Blob([JSON.stringify(progression)], { type: "application/json" }), "bull-out-progression.json");
   message(btn, "Progression téléchargée. Garde ce fichier pour reprendre.");
 }
@@ -620,6 +655,8 @@ document.addEventListener("click", async e => {
     finally { btn.disabled = false; }
   }
   if (btn.id === "imprimer") window.print();
+  if (btn.hasAttribute("data-memoire-effacer")) { toutEffacer(btn); return; }
+  memoriser();
 });
 // Les liens « Dans cette page » défilent sans changer d’écran (le hash sert à la navigation).
 document.addEventListener("click", e => {
@@ -630,9 +667,58 @@ document.addEventListener("click", e => {
   if (cible?.tagName === "DETAILS") cible.open = true;
   cible?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
-document.addEventListener("change", e => { if (e.target.matches("[data-import]")) importer(e.target); });
+document.addEventListener("change", e => {
+  if (e.target.matches("[data-import]")) importer(e.target);
+  if (e.target.matches("[data-memoire-auto]")) {
+    const actif = e.target.checked;
+    choisirSauvegarde(stockage, actif);
+    document.querySelectorAll("[data-memoire-auto]").forEach(c => { c.checked = actif; });
+    if (actif) memoriser();
+    message(e.target, actif ? "Ta progression est gardée dans ce navigateur." : "Rien n’est plus gardé dans ce navigateur. La copie précédente est effacée.");
+  }
+});
+form.addEventListener("change", e => { if (!e.target.matches("[data-memoire-auto]")) memoriser(); });
 document.addEventListener("input", e => {
   if (e.target.id === "prenom") { prenom = e.target.value; actualiserImage(); }
 });
 window.addEventListener("hashchange", () => afficher());
+
+// Au retour : reprendre en silence l’état gardé, puis proposer « Reprendre où tu en étais » ou « Recommencer ».
+function bandeauRetour(memoire, destination) {
+  const quand = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" }).format(memoire.le);
+  const migration = window.BullOutRestauration;
+  const relire = migration?.reponsesARelire ? ` Le questionnaire a changé depuis : ${migration.reponsesARelire} question(s) sont à renseigner de nouveau.` : "";
+  window.BullOutRestauration = null;
+  const html = `<aside class="memoire-retour" aria-labelledby="memoire-retour-t"><div class="memoire-retour-in">
+    <p id="memoire-retour-t"><b>Bon retour.</b> Ta progression est gardée dans ce navigateur (dernière sauvegarde le ${quand}) : ${resumer(memoire.progression, chapitres.length)}.${relire}</p>
+    <div class="memoire-retour-actions"><a class="button primary" href="${destination}" data-memoire-reprendre>Reprendre où tu en étais</a><button type="button" class="button secondary" data-memoire-effacer>Recommencer</button></div>
+    <p class="memoire-retour-note">Appareil partagé ? « Recommencer » efface tout de ce navigateur. Les réponses d’alerte ne sont jamais gardées.</p></div></aside>`;
+  $("#contenu").insertAdjacentHTML("afterbegin", html);
+  const lien = $("[data-memoire-reprendre]");
+  lien.addEventListener("click", e => {
+    e.preventDefault();
+    $(".memoire-retour")?.remove();
+    if (location.hash === destination) { afficher(); } else location.hash = destination;
+  });
+  // Dès que la personne navigue, le bandeau a fait son office.
+  window.addEventListener("hashchange", () => $(".memoire-retour")?.remove(), { once: true });
+}
+
+function reprendreMemoire() {
+  const memoire = lireMemoire(stockage);
+  if (memoire.etat !== "ok") return;
+  try {
+    const destination = restaurer(JSON.parse(JSON.stringify(memoire.progression)));
+    bandeauRetour(memoire, adresseReprise(memoire.ou, destination));
+  } catch {
+    // Copie incohérente (version de la formation trop différente) : on repart proprement.
+    effacerMemoire(stockage);
+    window.BullOutRestauration = null;
+  }
+}
+
+$(".parcours-tools", questionnaire)?.insertAdjacentHTML("afterend", memoireHTML());
+document.documentElement.dataset.memoire = stockage && sauvegardeActive(stockage) ? "active" : "inactive";
+reprendreMemoire();
+pretAMemoriser = true;
 afficher(false);

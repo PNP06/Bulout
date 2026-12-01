@@ -1002,7 +1002,9 @@
         + `<h2 id="start-title">Quatre conseils pour bien répondre</h2>`
         + `<ol class="start-tips">${START_TIPS.map(([h, p]) => `<li><b>${h}</b> <span>${p}</span></li>`).join("")}</ol>`
         + `<div class="start-kbd only-fine"><span class="start-kbd-ic" aria-hidden="true">⌨</span><p><b>Tu peux répondre au clavier, sans la souris.</b> Le chiffre affiché devant chaque réponse est sa touche : <kbd>0</kbd> à <kbd>4</kbd> pour les fréquences (<kbd>1</kbd> à <kbd>4</kbd> dans le bullshitomètre), <kbd>N</kbd> ou <kbd>O</kbd> pour non ou oui. La question suivante arrive seule ; <kbd>←</kbd> revient en arrière, <kbd>→</kbd> avance.</p></div>`
-        + `<div class="start-note"><p><b>Rien n'est enregistré automatiquement.</b> Si tu fermes ou recharges la page, tes réponses sont perdues. Pour t'arrêter, « Enregistrer ma progression », sous les questions, télécharge un fichier.</p></div>`
+        + (document.documentElement.dataset.memoire === "active"
+          ? `<div class="start-note"><p><b>Tes réponses sont gardées dans ce navigateur</b>, sur cet appareil : tu peux fermer la page et reprendre plus tard. Rien n'est envoyé. Pour changer d'appareil, « Enregistrer ma progression », sous les questions, télécharge un fichier. Sur un appareil partagé, « Tout effacer de ce navigateur » quand tu as fini.</p></div>`
+          : `<div class="start-note"><p><b>Ce navigateur ne garde pas tes réponses.</b> Si tu fermes ou recharges la page, elles sont perdues. Pour t'arrêter, « Enregistrer ma progression », sous les questions, télécharge un fichier.</p></div>`)
         + `<div class="start-actions"><button class="button primary" type="button" data-start-ok>J'ai compris, je commence</button>`
         + `<button class="button secondary" type="button" data-start-resume>Reprendre grâce à mon fichier</button></div></div>`;
       document.body.append(dialog);
