@@ -41,3 +41,7 @@ node tests/generer-dossier-pdf.mjs                # régénère bull-out-dossier
 ```
 
 La synchronisation du PDF du dossier est assurée par le workflow `dossier-pdf.yml`. Les vérifications du rapport tournent dans GitHub Actions à chaque PR. Toute fusion dans `main` part en ligne en 5 minutes environ.
+
+## Audit technique
+
+Journal des corrections de l'audit du 1er décembre 2026 : [constats, changements, tests et recette de déploiement](docs/refonte-bullout/audit-technique-2026-12-01-correctifs.md) (PR #26).

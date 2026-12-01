@@ -10,15 +10,19 @@ import { dirname, extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { cspDuWorker } from "./csp-worker.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2" };
+// test.html est servie avec la CSP stricte du Worker : une violation fait échouer le banc.
+const CSP_TEST = await cspDuWorker("/test.html");
 const serveur = createServer(async (req, res) => {
   const u = new URL(req.url, "http://127.0.0.1");
   const full = resolve(ROOT, decodeURIComponent(u.pathname).replace(/^\/+/, "") || "index.html");
   if (!full.startsWith(ROOT + sep) || !existsSync(full)) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { "content-type": MIME[extname(full)] || "application/octet-stream", "cache-control": "no-store" });
+  res.writeHead(200, { "content-type": MIME[extname(full)] || "application/octet-stream", "cache-control": "no-store",
+    ...(full.endsWith(sep + "test.html") ? { "content-security-policy": CSP_TEST } : {}) });
   res.end(await readFile(full));
 });
 await new Promise(r => serveur.listen(0, "127.0.0.1", r));
@@ -38,6 +42,7 @@ try {
   const page = await contexte.newPage();
   const erreurs = [];
   page.on("pageerror", e => erreurs.push(e.message));
+  page.on("console", m => { if (/Content Security Policy|Refused to/i.test(m.text())) erreurs.push("CSP : " + m.text()); });
   page.on("dialog", d => d.accept());
   // Vrai rechargement à chaque fois (un simple changement d'ancre ne recharge pas la page).
   const aller = async hash => {
@@ -164,6 +169,33 @@ try {
     assert.equal(await p2.locator(".memoire-off").count() > 0, true);
     assert.deepEqual(err2, []);
     await prive.close();
+  });
+
+  await etape("ancienne sauvegarde : une satire entièrement passée ne casse pas le récapitulatif", async () => {
+    await page.evaluate(k => {
+      const bs = Object.fromEntries(Array.from({ length: 13 }, (_, i) => ["BS" + (i + 1), "skip"]));
+      const hr = Object.fromEntries(Array.from({ length: 4 }, (_, i) => ["HR" + (i + 1), "5"]));
+      const ra = { RA1: "4", RA2: "4" };
+      localStorage.setItem(k, JSON.stringify({
+        v: 1, le: new Date().toISOString(), ou: "#questionnaire",
+        progression: {
+          format: "bull-out-progression-11", versionFormation: "2026-11-11-chapitres",
+          versionQuestions: "2026-11-rps-v1", versionBullshitometre: "2026-11-bs-v3",
+          versionReactionHumour: "2026-11-hr-v2", versionReactionAbsurde: "2026-11-ra-v1",
+          chapitres: [...Array(11).keys()], bonnes: 11,
+          dateDiplome: "2026-12-01", ouvert: true, reponses: { ...bs, ...hr, ...ra }
+        }
+      }));
+    }, CLE);
+    await aller("#questionnaire");
+    await page.evaluate(() => {
+      const parties = [...document.querySelectorAll(".question-section")];
+      const index = parties.findIndex(partie => partie.dataset.part === "BS");
+      if (index < 0) throw new Error("Partie satirique introuvable");
+      document.querySelector('.q-rail-left button[data-go="' + index + '"]').click();
+    });
+    assert.match(await page.locator('[data-part="BS"] .part-review').innerText(), /Partie passée/);
+    assert.deepEqual(erreurs, []);
   });
 
   await etape("aucune erreur JavaScript", async () => assert.deepEqual(erreurs, []));

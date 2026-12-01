@@ -8,6 +8,7 @@ import { existsSync } from "node:fs";
 import { join, dirname, extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { cspDuWorker } from "./csp-worker.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "tests", "artefacts-exemple");
@@ -15,6 +16,8 @@ const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf
   ".js":"text/javascript; charset=utf-8", ".svg":"image/svg+xml", ".json":"application/json",
   ".png":"image/png", ".woff2":"font/woff2" };
 await mkdir(OUT, {recursive:true});
+// test.html est servie avec la CSP stricte du Worker : une violation fait échouer le banc.
+const CSP_TEST = await cspDuWorker("/test.html");
 const serve = createServer(async(req,res)=>{
   try {
     const u = new URL(req.url, "http://127.0.0.1");
@@ -22,7 +25,8 @@ const serve = createServer(async(req,res)=>{
     const full = resolve(ROOT, path);
     if (!full.startsWith(ROOT + sep) || !existsSync(full)) { res.writeHead(404);res.end("Missing");return; }
     const content = await readFile(full);
-    res.writeHead(200,{"content-type":MIME[extname(full)] || "application/octet-stream", "cache-control":"no-store"});
+    res.writeHead(200,{"content-type":MIME[extname(full)] || "application/octet-stream", "cache-control":"no-store",
+      ...(full.endsWith(sep+"test.html")?{"content-security-policy":CSP_TEST}:{})});
     res.end(content);
   } catch(err) {res.writeHead(500);res.end(String(err));}
 });
@@ -36,6 +40,7 @@ try {
   const page=await browser.newPage({viewport:{width:1280,height:900},deviceScaleFactor:1});
   const pageErrors=[];
   page.on("pageerror",e=>pageErrors.push(e.message));
+  page.on("console",m=>{if(/Content Security Policy|Refused to/i.test(m.text()))pageErrors.push("CSP : "+m.text());});
   // Le parcours réel conditionne le questionnaire à la formation/diplôme.
   // Seul ce banc d'essai contourne cette navigation : les calculs et le rapport sont intacts.
   await page.route("**/parcours.js",route=>route.abort());
@@ -239,6 +244,26 @@ try {
     controlesScenarios.push(resultat);
     if(pageErrors.length)throw new Error(scenario.id+": erreur JavaScript : "+pageErrors.join(" ; "));
   }
+  // Une modification du questionnaire invalide le rapport et purge aussi ses données du DOM.
+  const apresModification = await page.evaluate(() => {
+    const form = document.querySelector("#burnout-form");
+    const root = document.querySelector("#results");
+    const avant = root.querySelectorAll(".rp-page").length;
+    const choix = form.querySelector('input[name="A1"][value="0"]');
+    choix.checked = true;
+    choix.dispatchEvent(new Event("change", { bubbles: true }));
+    return {
+      avant,
+      apres: root.childElementCount,
+      ready: root.dataset.ready,
+      hidden: root.hidden,
+      css: Boolean(document.getElementById("rp-entetes"))
+    };
+  });
+  if (apresModification.avant === 0 || apresModification.apres !== 0 ||
+      apresModification.ready !== undefined || !apresModification.hidden || apresModification.css)
+    throw new Error("Le rapport précédent reste dans le DOM après modification : " +
+      JSON.stringify(apresModification));
   await writeFile(join(OUT,"verification-scenarios-moteur.json"),JSON.stringify(controlesScenarios,null,2),"utf8");
   console.log("MATRICE_PROFILS="+JSON.stringify(controlesScenarios));
   // Recette visuelle minimale des deux zones nouvellement développées.

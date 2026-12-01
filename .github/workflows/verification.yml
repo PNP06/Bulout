@@ -23,5 +23,7 @@ jobs:
           node --input-type=module --check < parcours.js
           node --input-type=module --check < memoire.js
           node --input-type=module --check < formation-contenu.js
+          node --input-type=module --check < worker.js
+          node --input-type=module --check < home-schema.js
       - name: Exécuter les scénarios de régression
-        run: node --test tests/mesures-rapport.test.cjs tests/robustesse-moteur.test.cjs tests/memoire.test.cjs
+        run: node --test tests/mesures-rapport.test.cjs tests/robustesse-moteur.test.cjs tests/memoire.test.cjs tests/worker.test.mjs
