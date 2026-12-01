@@ -1092,8 +1092,6 @@
       comment: sectionComments[section.id][level.label]
     };
 
-    if (section.reversed) {
-    }
     return result;
   }
 
@@ -2304,7 +2302,6 @@
     initPaging();
     updateProgress();
     initStartDialog();
-  } else {
   }
 
   window.BullOutDebug = {

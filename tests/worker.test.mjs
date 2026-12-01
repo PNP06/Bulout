@@ -37,7 +37,8 @@ test("les URL locales d'une page HTML sont épinglées au même SHA", async () =
   const body = await response.text();
   assert.equal(response.status, 200);
   assert.match(body, new RegExp("/_rev/" + REV + "/styles\\.css"));
-  assert.match(body, new RegExp("/_rev/" + REV + "/test\\.html#questionnaire"));
+  // Les liens de navigation restent normaux : un lien copié ou mis en favori suit toujours main.
+  assert.match(body, /<a href="test\.html#questionnaire">/);
   assert.match(body, new RegExp("/_rev/" + REV + "/script\\.js"));
   assert.match(body, /href="#intro"/);
   assert.match(body, /src="https:\/\/ddlab.fr\/pied.js"/);
@@ -61,6 +62,22 @@ test("sur le questionnaire, la CSP interdit JavaScript inline et script tiers", 
   const scriptSrc = csp.split("; ").find(x => x.startsWith("script-src"));
   assert.equal(scriptSrc, "script-src 'self'");
   assert.match(csp, /object-src 'none'/);
+});
+
+test("ailleurs, la CSP de base laisse passer la traduction Google et les satires historiques", async () => {
+  mock();
+  const response = await worker.fetch(new Request(BASE + "/"));
+  const csp = response.headers.get("content-security-policy");
+  assert.doesNotMatch(csp, /script-src|default-src/);
+  assert.match(csp, /object-src 'none'/);
+  assert.match(csp, /frame-ancestors 'self'/);
+});
+
+test("la page introuvable garde le slogan", async () => {
+  mock();
+  const response = await worker.fetch(new Request(BASE + "/nexiste-pas.html"));
+  assert.equal(response.status, 404);
+  assert.match(await response.text(), /Prévention burn-out sans bullshit/);
 });
 
 test("les URL malformées et fichiers techniques ne provoquent pas d'erreur 500", async () => {

@@ -10,15 +10,19 @@ import { dirname, extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { cspDuWorker } from "./csp-worker.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2" };
+// test.html est servie avec la CSP stricte du Worker : une violation fait échouer le banc.
+const CSP_TEST = await cspDuWorker("/test.html");
 const serveur = createServer(async (req, res) => {
   const u = new URL(req.url, "http://127.0.0.1");
   const full = resolve(ROOT, decodeURIComponent(u.pathname).replace(/^\/+/, "") || "index.html");
   if (!full.startsWith(ROOT + sep) || !existsSync(full)) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { "content-type": MIME[extname(full)] || "application/octet-stream", "cache-control": "no-store" });
+  res.writeHead(200, { "content-type": MIME[extname(full)] || "application/octet-stream", "cache-control": "no-store",
+    ...(full.endsWith(sep + "test.html") ? { "content-security-policy": CSP_TEST } : {}) });
   res.end(await readFile(full));
 });
 await new Promise(r => serveur.listen(0, "127.0.0.1", r));
@@ -38,6 +42,7 @@ try {
   const page = await contexte.newPage();
   const erreurs = [];
   page.on("pageerror", e => erreurs.push(e.message));
+  page.on("console", m => { if (/Content Security Policy|Refused to/i.test(m.text())) erreurs.push("CSP : " + m.text()); });
   page.on("dialog", d => d.accept());
   // Vrai rechargement à chaque fois (un simple changement d'ancre ne recharge pas la page).
   const aller = async hash => {

@@ -1,5 +1,9 @@
-// Livraison atomique par version : page HTML et dépendances épinglées au même commit.
-// GitHub Raw reste l'origine ; aucune réponse de questionnaire n'est envoyée.
+// Bull-Out sur bullout.ddlab.fr : Worker Cloudflare « bullout » du compte DD Lab.
+// Il sert les fichiers du dépôt public PNP06/Bulout (branche main) depuis GitHub, sans Netlify.
+// Une page et ses scripts viennent du même commit (URL /_rev/<sha>/…) : pas de mélange de versions
+// pendant les 5 minutes de cache qui suivent une fusion. Si l'API GitHub ne répond pas, repli sur main.
+// Le site ne reçoit et ne conserve aucune réponse : tout se calcule dans le navigateur.
+// Déployer après chaque modification de ce fichier (la fusion seule ne met pas à jour le Worker).
 const REPO = "https://raw.githubusercontent.com/PNP06/Bulout";
 const HEAD_URL = "https://api.github.com/repos/PNP06/Bulout/commits/main";
 const CANONICAL = "bullout.ddlab.fr";
@@ -16,9 +20,6 @@ const SECURITY = { "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-frame-options": "SAMEORIGIN",
   "permissions-policy": "camera=(), microphone=(), geolocation=()" };
-const LEGACY_INLINE = new Set([
-  "/questionnaire decision.html", "/questionnaire_bullshit_job_satirique_html.html"
-]);
 
 function safePath(path) {
   try {
@@ -51,10 +52,14 @@ function fromRepo(path, revision) {
   });
 }
 
-// src/href internes épinglés ; les imports ES modules restent relatifs aux URLs
-// /_rev/<sha>/... et héritent donc automatiquement du même commit.
+// Seules les ressources d'une page (scripts, feuilles de style, images, icônes) sont épinglées au commit :
+// la page et ce qu'elle charge viennent de la même version. Les liens <a> ne le sont pas, sinon le
+// visiteur navigue sur /_rev/<sha>/… et un lien copié ou mis en favori resterait figé sur une vieille version.
+// Les imports ES modules restent relatifs aux URLs /_rev/<sha>/… et héritent donc du même commit.
+const RESSOURCE = /<(script|link|img|source)\b[^>]*>/gi;
 function versionnerHTML(html, revision) {
-  return html.replace(/\b(src|href)\s*=\s*(["'])([^"']+)\2/gi, (original, attribut, quote, cible) => {
+  return html.replace(RESSOURCE, (balise) => balise.replace(/\b(src|href)\s*=\s*(["'])([^"']+)\2/gi, (original, attribut, quote, cible) => {
+    if (/\brel\s*=\s*["']?(canonical|alternate)\b/i.test(balise)) return original;
     if (!cible || cible.startsWith("#") ||
         /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(cible) || cible.startsWith("/_rev/")) return original;
     const parties = /^([^?#]+)(.*)$/.exec(cible);
@@ -62,19 +67,19 @@ function versionnerHTML(html, revision) {
     const chemin = parties[1].startsWith("/") ? parties[1] : "/" + parties[1];
     if (!safePath(chemin)) return original;
     return attribut + "=" + quote + "/_rev/" + revision + chemin + parties[2] + quote;
-  });
+  }));
 }
 
-// Seuls les deux questionnaires satiriques historiques exécutent encore du JS inline.
+// CSP stricte sur la page qui contient les réponses (test.html) : seuls les scripts du site s'y exécutent.
+// Ailleurs, une CSP de base : la traduction IT/EN charge les scripts de Google, et les deux questionnaires
+// satiriques historiques ont du JavaScript inline ; les bloquer casserait ces pages sans rien protéger.
 function contentSecurityPolicy(path) {
-  const page = decodeURIComponent(path);
-  const inline = LEGACY_INLINE.has(page) ? " 'unsafe-inline'" : "";
-  const externe = page === "/test.html" ? "" : " https://ddlab.fr";
-  return ["default-src 'self'", "script-src 'self'" + externe + inline,
-    "style-src 'self' 'unsafe-inline'", "font-src 'self' data:",
-    "img-src 'self' data: blob: https:", "connect-src 'self'" + externe,
-    "object-src 'none'", "base-uri 'none'", "form-action 'self'",
-    "frame-ancestors 'self'"].join("; ");
+  let page = path;
+  try { page = decodeURIComponent(path); } catch {}
+  const base = ["object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'"];
+  if (page !== "/test.html" && page !== "/test") return base.join("; ");
+  return ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:", "img-src 'self' data: blob:", "connect-src 'self'", ...base].join("; ");
 }
 
 function responseHeaders(path, revision, immutable, ext) {
@@ -89,7 +94,7 @@ function responseHeaders(path, revision, immutable, ext) {
 }
 
 function notFound() {
-  const html = '<!doctype html><html lang="fr"><meta charset="utf-8"><title>Page introuvable · Bull-Out</title><body><h1>Page introuvable</h1><p><a href="/">Retour à l’accueil</a></p></body></html>';
+  const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page introuvable · Bull-Out</title><body style="font-family:system-ui;background:#f6efe2;color:#123a33;padding:3rem 1.5rem;max-width:40rem;margin:auto"><h1>Page introuvable</h1><p>Bull-Out · Prévention burn-out sans bullshit</p><p><a href="/" style="color:#b4512b">Retour à l'accueil</a></p></body></html>`;
   return new Response(html, { status: 404,
     headers: { ...SECURITY, "content-type": TYPES.html, "cache-control": "no-store" } });
 }

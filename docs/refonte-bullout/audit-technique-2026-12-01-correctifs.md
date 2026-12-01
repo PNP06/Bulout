@@ -5,7 +5,7 @@
 **Base auditée :** `main` au commit `1d4f5400a0568090c3c3ca1dcb9846b432f830cc` (PR #25 incluse)  
 **Branche des correctifs :** `audit/correctifs-techniques-2026-12-01`  
 **Revue :** [PR #26](https://github.com/PNP06/Bulout/pull/26)  
-**Statut :** correctifs proposés en PR brouillon ; `main` inchangé avant fusion.
+**Statut :** contre-audité (section 7), fusionné dans `main` avec la PR #26.
 
 ## 1. Objectif et invariants
 
@@ -92,3 +92,22 @@ La PR est volontairement créée en brouillon. Avant fusion, fermer la PR suffit
   - Un premier lancement avait échoué uniquement sur une assertion de test devenue obsolète après externalisation du module d'accueil ; assertion actualisée dans `tests/mesures-rapport.test.cjs`. Aucun changement du moteur requis pour lever cet échec.
   - Ces succès vérifient la branche et le Worker simulé, **pas** le Cloudflare Worker déjà déployé.
 - Déploiement Cloudflare et validation réelle : **non exécutés par cette PR**.
+
+## 7. Contre-audit (Claude, 1er décembre 2026) et décisions finales
+
+Les six constats sont justes. Le moteur, les scores, les seuils, le rapport en trois jauges, la sauvegarde dans le navigateur et les boutons pause ne sont pas touchés par la PR. Trois corrections ont pourtant introduit une régression ; elles sont reprises dans la même PR.
+
+| Réf. | Gardé | Repris et pourquoi |
+|---|---|---|
+| A01 récapitulatif `skip` | oui | — |
+| A02 traces `console.debug` | oui | Deux blocs vides laissés par la suppression (`if (section.reversed) {}`, `else {}`) retirés. |
+| A03 purge du rapport | oui | Vérifié : `rapport.js` recompose tout `#results` et recrée `#rp-entetes` à chaque rapport ; l'écouteur reste sur le conteneur. |
+| A04 URL mal encodées | oui | — |
+| A05 épinglage `/_rev/<sha>/` | en partie | La PR épinglait aussi les liens `<a>` : le visiteur aurait navigué sur `/_rev/<sha>/test.html`, servi un an en cache « immutable », et tout lien copié ou mis en favori serait resté figé sur une vieille version. Désormais seules les ressources (`script`, `link`, `img`, `source`) sont épinglées ; les liens de navigation restent normaux. |
+| A06 CSP | en partie | La CSP `script-src 'self' https://ddlab.fr` sur toutes les pages bloquait la traduction IT/EN (script Google chargé à la demande sur 6 pages). CSP stricte gardée sur `test.html`, la seule page qui contient des réponses ; ailleurs, CSP de base (`object-src 'none'`, `base-uri`, `form-action`, `frame-ancestors`). |
+| A06 pied DD Lab sur `test.html` | oui, complété | Le script retiré affichait aussi « © David Devesa » (PR #19). La ligne de droits d'auteur est écrite en dur dans le pied de `test.html`, sans script. |
+| Page 404 | — | La PR avait retiré le slogan « Prévention burn-out sans bullshit » et la mise en forme de la page introuvable : rétablis. |
+
+Tests ajoutés : `tests/csp-worker.mjs` donne la CSP réellement servie par le Worker ; les bancs navigateur (`memoire-navigateur.mjs`, `generer-pdf-exemple.mjs`) servent `test.html` avec cette CSP et échouent à la moindre violation. Deux tests Worker en plus (CSP de base hors questionnaire, slogan de la 404).
+
+Limite connue : l'API GitHub non authentifiée est limitée à 60 appels par heure et par adresse IP. Si Cloudflare est limité, le Worker passe en `main-fallback`, c'est-à-dire le fonctionnement d'avant la PR. Rien ne casse.
