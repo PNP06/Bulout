@@ -18,7 +18,7 @@ export const introduction = {
     "Tu suivras Sam, 38 ans, coordinateur logistique dans une PME. Sa semaine se dégrade, puis son mois. Chaque chapitre éclaire une partie de son histoire, et une partie de ton futur rapport. Nadia, sa manager, est aussi là : ce qui se joue côté management concerne tout le monde, pas seulement les managers.",
   ],
   contrat: [
-    "<b>Onze chapitres progressifs</b>, de 5 à 10 minutes chacun (environ 75 minutes de lecture), une synthèse, puis un test final qui te donne ton diplôme : c’est lui qui ouvre le questionnaire.",
+    "<b>Onze chapitres courts</b> : l’essentiel en une minute, trois situations à résoudre, trois idées à retenir. Environ trois minutes chacun. Le chapitre complet reste là, replié, si tu veux aller plus loin. Puis une synthèse, et un test final qui te donne ton diplôme : c’est lui qui ouvre le questionnaire.",
     "<b>En plusieurs fois, si tu veux.</b> Rien n’est gardé sur ce site : « Enregistrer ma progression » télécharge un petit fichier, « Reprendre un fichier » te ramène où tu en étais.",
     "<b>Des sources à chaque chapitre</b>. Les limites des modèles sont rangées à part, dans « Côté méthode », pour ne pas casser la lecture.",
     "<b>Un dossier récapitulatif à garder.</b> Après la synthèse, tu télécharges ton dossier stagiaire : toutes les notions et toutes les actions possibles, en quelques pages illustrées. Inutile de prendre des notes.",
@@ -1538,3 +1538,98 @@ plusLoin.splice(4, 0, { titre: "les tâches illégitimes, et ce que mesure vraim
     <p>Ce que le bullshitomètre <b>montre</b> : la part de situations absurdes que tu reconnais dans ton quotidien, en quatre thèmes (réunions, indicateurs, travail sans destinataire, tâches qui ne sont pas les tiennes). Ce qu’il <b>ne montre pas</b> : qu’un processus est objectivement inutile, ni qu’il a causé à lui seul ta fatigue. Les poids des réponses sont des conventions, à relire avec les psychologues du projet.</p>
     <p>Et ta réaction ? Les deux questions « dans la vraie vie » ne donnent pas de points : ruminer le soir est déjà mesuré par ta récupération, et ne plus réagir par ta distance. Les compter deux fois gonflerait ton score.</p>` });
 chapitres.forEach((c, i) => { c.plusLoin = plusLoin[i]; });
+
+// Parcours court, sur le modèle de la chrysalide de Psytest (David, 1er décembre 2026) : pour chaque chapitre,
+// l’essentiel en une minute, les trois situations de l’exercice une par une, puis trois idées à retenir
+// et une question pour soi. Le chapitre complet reste là, replié : rien n’est perdu.
+const parcoursCourt = [
+ {
+  "idees": [
+   "Le meilleur indice n’est pas la force de la fatigue, mais ce que le repos te rend, et depuis combien de temps.",
+   "Une fatigue qui revient avec la reprise du travail fait du travail une piste sérieuse, pas une conclusion.",
+   "Une perte d’envie qui déborde toute la vie appelle d’abord un avis médical, quelle que soit l’origine."
+  ],
+  "toi": "Ton dernier week-end ou tes dernières vacances : qu’est-ce qu’ils t’ont rendu, et combien de temps ça a tenu après la reprise ?"
+ },
+ {
+  "idees": [
+   "Le burn-out a trois signes : l’épuisement, la distance mentale (le cynisme) et la baisse d’efficacité. La fatigue n’est que le premier.",
+   "Le cynisme est souvent une protection : on cesse d’investir ce qui coûte trop. Elle soulage, puis elle isole.",
+   "Faire plus d’erreurs que d’habitude est souvent une conséquence de l’usure, pas une preuve d’incompétence."
+  ],
+  "toi": "Ces dernières semaines, lequel des trois signes reconnais-tu le plus chez toi, et depuis quand ?"
+ },
+ {
+  "idees": [
+   "Ton travail se lit comme une balance : d’un côté ce qu’il demande, de l’autre ce qui aide à le faire.",
+   "Perdre une aide (un collègue, du temps, des priorités claires) pèse souvent autant qu’ajouter une tâche, et se voit beaucoup moins.",
+   "Une aide qui ne touche pas le travail (une appli de méditation) ne rééquilibre pas la balance."
+  ],
+  "toi": "Ces derniers mois, qu’est-ce qui s’est ajouté sur le plateau des demandes, et qu’est-ce qui a disparu du plateau des aides ?"
+ },
+ {
+  "idees": [
+   "L’usure vient aussi d’un échange déséquilibré : beaucoup d’efforts, peu de retour.",
+   "Le retour, ce n’est pas que le salaire : c’est aussi l’estime, l’équité, les perspectives et la sécurité.",
+   "Le surengagement compense sans bruit : l’organisation s’habitue à l’anormal, et le problème devient invisible."
+  ],
+  "toi": "Ce que tu donnes en plus depuis quelques mois : qui le voit, et qu’est-ce qui t’est revenu ?"
+ },
+ {
+  "idees": [
+   "L’absurde n’est pas qu’un détail comique : c’est une exigence qui gêne sans rien rapporter, et elle use.",
+   "Une tâche est absurde quand personne ne remarquerait sa disparition : c’est le test de la chaise vide.",
+   "En rire et passer à autre chose protège ; ruminer le soir ou ne plus réagir du tout sont des signaux à prendre au sérieux."
+  ],
+  "toi": "Cette semaine, quelle tâche pourrais-tu retirer sans que personne ne s’en aperçoive ?"
+ },
+ {
+  "idees": [
+   "Un facteur personnel peut rendre plus fragile. Il ne dit rien de la charge, des moyens ou des arbitrages.",
+   "La bonne question n’est pas « est-ce perso ? », mais « qu’est-ce qui, au travail, était connu, prévisible ou modifiable ? ».",
+   "Ta vie privée t’appartient : on peut ajuster le travail sans la raconter."
+  ],
+  "toi": "Quand tu te dis « c’est moi le problème », quelle question sur ton travail cette phrase t’évite-t-elle de poser ?"
+ },
+ {
+  "idees": [
+   "Aucun dosage (cortisol, prise de sang, test salivaire) ne diagnostique un burn-out.",
+   "Un même score peut cacher deux situations opposées : un score se lit dimension par dimension.",
+   "Un score bas au retour de vacances dit surtout que le repos a agi. C’est la reprise qu’il faut regarder."
+  ],
+  "toi": "Si un chiffre devait résumer ta situation, qu’est-ce qu’il laisserait de côté ?"
+ },
+ {
+  "idees": [
+   "Les six familles de risques disent à quoi le travail t’expose, pas ce que tu as.",
+   "On peut être exposé·e sans être encore usé·e : ça se traite quand même, avant. C’est ça, la prévention.",
+   "Une exposition se décrit avec des faits datés, puis devient une demande de prévention."
+  ],
+  "toi": "Parmi les six familles, à laquelle ton travail t’expose-t-il le plus en ce moment, même si tu tiens ?"
+ },
+ {
+  "idees": [
+   "Face à une surcharge, il faut une décision : retirer, reporter ou simplifier. « Fais au mieux » n’en est pas une.",
+   "Si tu n’as pas la main, ta part est de dire clairement ce qui ne tient pas, et à qui.",
+   "On note le travail et les décisions, jamais la santé : c’est ce qui permet de suivre et de se protéger."
+  ],
+  "toi": "Cette semaine, qu’est-ce que tu demanderais de retirer, de reporter ou de simplifier, et à qui ?"
+ },
+ {
+  "idees": [
+   "L’employeur doit prévenir les risques pour la santé mentale, pas seulement réparer (article L4121-1 du Code du travail).",
+   "Une surcharge connue et laissée sans réponse suffit à engager sa responsabilité, même sans harcèlement.",
+   "Ce qui protège, salarié comme manager, c’est d’avoir agi et de pouvoir le montrer : des faits, des dates, des demandes écrites."
+  ],
+  "toi": "Si tu devais montrer demain que tu as signalé une difficulté, quelle trace écrite aurais-tu ?"
+ },
+ {
+  "idees": [
+   "Chaque porte ouvre autre chose : le soin, un aménagement, un arbitrage ou une protection.",
+   "Le médecin du travail est tenu au secret : il peut proposer un aménagement sans expliquer ta santé à ton manager.",
+   "En cas de danger : 15 ou 112. Pour des idées suicidaires, chez toi ou chez un proche : 3114, gratuit, 24 h/24."
+  ],
+  "toi": "Aujourd’hui, quelle porte serait la plus facile à ouvrir pour toi, et qu’est-ce que tu y dirais en premier ?"
+ }
+];
+chapitres.forEach((c, i) => Object.assign(c, parcoursCourt[i]));

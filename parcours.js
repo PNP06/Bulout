@@ -139,34 +139,49 @@ function intro() {
 
 // ───────── Chapitre
 function exerciceHTML(i, e = chapitres[i].exo, fait = acquis.has(i)) {
-  return `<section class="fo-exo" aria-labelledby="exo-titre"><h2 id="exo-titre" class="fo-h">À toi de jouer</h2>
+  // Une situation à la fois, comme la chrysalide de Psytest : on avance quand la bonne réponse est trouvée.
+  const n = e.situations.length;
+  return `<section class="fo-exo fo-exo-pas" aria-labelledby="exo-titre"><h2 id="exo-titre" class="fo-h">${Nb(n)} situations</h2>
     <p class="fo-exo-t"><b>${e.titre}${/[?!]$/.test(e.titre) ? "" : "."}</b> ${e.intro}</p>
-    <ol class="fo-sits">${e.situations.map((s, k) => `<li class="fo-sit" data-sit="${k}"><p class="fo-sit-q"><span class="fo-label">Situation ${k + 1} sur ${e.situations.length}</span>${s.q}</p>
+    <div class="fo-exo-prog" aria-hidden="true"><i style="--p:${fait ? 1 : 0}"></i></div>
+    <ol class="fo-sits">${e.situations.map((s, k) => `<li class="fo-sit" data-sit="${k}" ${fait || k === 0 ? "" : "hidden"}><p class="fo-sit-q"><span class="fo-label">Situation ${k + 1} sur ${n}</span>${s.q}</p>
       <div class="fo-choix" role="group" aria-label="Réponses de la situation ${k + 1}">${s.choix.map((c, j) => `<button type="button" data-sit="${k}" data-choix="${j}" aria-pressed="${fait && j === s.bonne}" class="${fait && j === s.bonne ? "juste" : ""}"><b>${lettre(j)}</b><span>${c}</span></button>`).join("")}</div>
-      <p class="fo-fb ${fait ? "ok" : ""}" aria-live="polite" ${fait ? "" : "hidden"}>${fait ? s.fb[s.bonne] : ""}</p></li>`).join("")}</ol>
-    <p class="fo-exo-note" role="status">${fait ? "Exercice réussi : le chapitre est validé." : "Choisis une réponse : l’explication s’affiche tout de suite. Le chapitre est validé quand les trois situations sont résolues. Rien n’est noté ni envoyé."}</p></section>`;
+      <p class="fo-fb ${fait ? "ok" : ""}" aria-live="polite" ${fait ? "" : "hidden"}>${fait ? s.fb[s.bonne] : ""}</p>
+      ${fait ? "" : `<button type="button" class="button primary fo-sit-suite" data-sit-suite="${k}" hidden>${k + 1 < n ? "Situation suivante →" : "Voir les idées à retenir →"}</button>`}</li>`).join("")}</ol>
+    <p class="fo-exo-note" role="status">${fait ? "Les trois situations sont réussies : le chapitre est validé." : "Choisis une réponse : l’explication s’affiche tout de suite. Une erreur n’est pas grave, elle sert à apprendre. Rien n’est noté ni envoyé."}</p></section>`;
 }
 
 function chapitre(i) {
   const c = chapitres[i];
   const titres = [];
-  const corps = c.blocs.map(b => bloc(b, titres)).join("");
-  titres.push(["s-plusloin", "Pour aller plus loin"], ["exo-titre", "À toi de jouer"]);
+  // Les titres internes du chapitre complet restent dans le texte replié ; la colonne de droite suit le parcours court.
+  const corps = c.blocs.map(b => bloc(b, [])).join("");
+  const fig = c.blocs.find(b => b.t === "fig");
+  titres.push(["s-essentiel-ch", "L’essentiel"], ["exo-titre", "Les situations"], ["s-retenir-ch", "À retenir"], ["s-complet", "Le chapitre complet"]);
   const avant = i === 4 ? `<a class="fo-pager-prev" href="#modeles-resume"><small>← Retour à</small><b>Les quatre approches, ensemble</b></a>` : i > 0 ? `<a class="fo-pager-prev" href="${ancre(i - 1)}"><small>← Retour à</small><b>${i} · ${chapitres[i - 1].court}</b></a>` : `<a class="fo-pager-prev" href="#formation"><small>← Retour à</small><b>Introduction</b></a>`;
   const apres = i === 3 ? `<a class="fo-pager-next" href="#modeles-resume"><small>Étape suivante →</small><b>Les quatre approches, ensemble</b></a>` : i + 1 < chapitres.length ? `<a class="fo-pager-next" href="${ancre(i + 1)}"><small>Chapitre suivant →</small><b>${i + 2} · ${chapitres[i + 1].court}</b></a>` : `<a class="fo-pager-next" href="#synthese"><small>Pour finir →</small><b>La synthèse</b></a>`;
   const contenu = `
     <p class="fo-temps-k">${temps[c.temps]}</p>
-    <header class="fo-chap-tete"><span class="fo-chap-n">${String(i + 1).padStart(2, "0")}</span><div><p class="fo-chap-meta">Chapitre ${i + 1} sur ${chapitres.length} · environ ${c.duree} minutes</p><h1 tabindex="-1">${c.titre}</h1>${c.approche ? `<p class="fo-approche"><b>Approche ${c.approche.n} sur 4</b> · ${c.approche.nom} · ${c.approche.image}</p>` : ""}</div></header>
-    <section class="fo-savoir"><p class="fo-label">Ce que tu sauras faire</p><ul>${c.savoir.map(s => `<li>${s}</li>`).join("")}</ul></section>
+    <header class="fo-chap-tete"><span class="fo-chap-n">${String(i + 1).padStart(2, "0")}</span><div><p class="fo-chap-meta">Chapitre ${i + 1} sur ${chapitres.length} · trois minutes, puis le chapitre complet si tu veux (environ ${c.duree} minutes)</p><h1 tabindex="-1">${c.titre}</h1>${c.approche ? `<p class="fo-approche"><b>Approche ${c.approche.n} sur 4</b> · ${c.approche.nom} · ${c.approche.image}</p>` : ""}</div></header>
     <aside class="fo-arrive"><p class="fo-label">Tu arrives peut-être avec</p><p>${c.arrive}</p></aside>
-    <aside class="fo-retenir"><p class="fo-label">À retenir</p><p>${c.retenir}</p></aside>
-    ${corps}
-    <details id="s-plusloin" class="fo-details fo-plusloin" open><summary>Pour aller plus loin : ${c.plusLoin.titre}</summary>${c.plusLoin.html}</details>
+    <section class="fo-court" aria-labelledby="s-essentiel-ch"><h2 id="s-essentiel-ch" class="fo-h">L’essentiel en une minute</h2>
+      <p class="fo-court-txt">${c.retenir}</p>${fig ? `<figure class="fo-fig">${fig.svg || illustrations[fig.ill]}<figcaption>${fig.cap}</figcaption></figure>` : ""}</section>
     ${exerciceHTML(i)}
+    <section id="s-retenir-ch" class="fo-synth" aria-labelledby="s-retenir-ch-t" ${acquis.has(i) ? "" : "hidden"}>
+      <p class="fo-label">Chapitre ${i + 1} terminé</p><h2 id="s-retenir-ch-t" class="fo-h" tabindex="-1">Les trois idées à retenir</h2>
+      <ol class="fo-idees">${c.idees.map(x => `<li>${x}</li>`).join("")}</ol>
+      <aside class="fo-nechange"><p class="fo-label">Ce que ça ne change pas</p><p>${c.nechange}</p></aside>
+      <aside class="fo-piece" aria-label="Le schéma de ton rapport"><figure class="fo-piece-fig">${schemaRapport(i)}<figcaption>Exemple fictif : Sam. En anis, ce que ce chapitre ajoute ; en pointillés, ce qui viendra. <b>La couleur dit l’effet pour Sam, jamais si le chiffre est haut</b> : vert, ça protège ; orange, ça use.</figcaption></figure><div><p class="fo-label">Le schéma de ton rapport · chapitre ${i + 1} sur ${chapitres.length}</p><p>${SCHEMA_TEXTE[i]}</p><p class="fo-piece-ou"><b>${c.piece.nom}</b> · ${c.piece.texte} Dans ton rapport : ${c.piece.rapport}</p></div></aside>
+      <details class="fo-details fo-toi"><summary>Et toi ?</summary><p>${c.toi}</p><p class="fo-note">Rien à écrire, rien n’est enregistré.</p></details>
+    </section>
+    <details id="s-complet" class="fo-details fo-complet"><summary>Le chapitre complet, version longue <small>lecture facultative · environ ${c.duree} minutes</small></summary>
+      <p class="fo-note">Tout le chapitre, tel qu’avant : les explications, les exemples, les idées reçues et les pièges de raisonnement. Rien n’est perdu.</p>
+      <section class="fo-savoir"><p class="fo-label">Ce que tu sauras faire</p><ul>${c.savoir.map(s => `<li>${s}</li>`).join("")}</ul></section>
+      ${corps}
+      <details id="s-plusloin" class="fo-details fo-plusloin" open><summary>Pour aller plus loin : ${c.plusLoin.titre}</summary>${c.plusLoin.html}</details>
+    </details>
     ${c.methode ? `<details class="fo-details fo-methode"><summary>Côté méthode : ce que Bull-Out reprend de ce chapitre, et ses limites</summary><ul>${c.methode.map(m => `<li>${m}</li>`).join("")}</ul><p><a href="methode.html">Toute la méthode et ses limites</a></p></details>` : ""}
     <details class="fo-sources"><summary>Sources de ce chapitre</summary><ul>${c.sources.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${t} ↗</a></li>`).join("")}</ul></details>
-    <aside class="fo-nechange"><p class="fo-label">Ce que ça ne change pas</p><p>${c.nechange}</p></aside>
-    <aside class="fo-piece" aria-label="Le schéma de ton rapport"><figure class="fo-piece-fig">${schemaRapport(i)}<figcaption>Exemple fictif : Sam. En anis, ce que ce chapitre ajoute ; en pointillés, ce qui viendra. <b>La couleur dit l’effet pour Sam, jamais si le chiffre est haut</b> : vert, ça protège ; orange, ça use.</figcaption></figure><div><p class="fo-label">Le schéma de ton rapport · chapitre ${i + 1} sur ${chapitres.length}</p><p>${SCHEMA_TEXTE[i]}</p><p class="fo-piece-ou"><b>${c.piece.nom}</b> · ${c.piece.texte} Dans ton rapport : ${c.piece.rapport}</p></div></aside>
     <div class="fo-pause"><p>Tu peux t’arrêter ici. « Enregistrer ma progression » télécharge un petit fichier pour reprendre plus tard, sur cet appareil ou un autre.</p>${garder}${statut}</div>
     <p class="fo-suite">${c.suite}</p>
     <nav class="fo-pager" aria-label="Chapitres">${avant}${apres}</nav>`;
@@ -533,9 +548,13 @@ function repondreSituation(btn) {
   fb.className = "fo-fb " + (ok ? "ok" : "ko");
   fb.textContent = (ok ? "Oui. " : "Pas tout à fait. ") + s.fb[j].replace(/^Oui\. /, "") + (ok ? "" : " Essaie une autre réponse.");
   if (ok) justes.add(k);
+  const barre = $(".fo-exo-prog i", formation);
+  if (barre) barre.style.setProperty("--p", justes.size / exo.situations.length);
+  const suite = $("[data-sit-suite]", li);
+  if (suite) suite.hidden = !ok;
   if (justes.size === exo.situations.length && !acquis.has(i)) {
     acquis.add(i);
-    $(".fo-exo-note", formation).textContent = "Exercice réussi : le chapitre est validé.";
+    $(".fo-exo-note", formation).textContent = "Les trois situations sont réussies : le chapitre est validé.";
     $(".fo-rail", formation).outerHTML = rail(page);
   }
 }
@@ -567,6 +586,14 @@ document.addEventListener("click", async e => {
   const btn = e.target.closest("button");
   if (!btn) return;
   if (btn.hasAttribute("data-choix")) repondreSituation(btn);
+  if (btn.hasAttribute("data-sit-suite")) {
+    // Situation suivante, ou, après la dernière, les trois idées à retenir.
+    const k = Number(btn.dataset.sitSuite);
+    const suivante = $(`.fo-sit[data-sit="${k + 1}"]`, formation);
+    btn.hidden = true;
+    if (suivante) { suivante.hidden = false; suivante.scrollIntoView({ behavior: "smooth", block: "start" }); $("button[data-choix]", suivante)?.focus({ preventScroll: true }); }
+    else { const fin = $("#s-retenir-ch", formation); if (fin) { fin.hidden = false; fin.scrollIntoView({ behavior: "smooth", block: "start" }); $("#s-retenir-ch-t", formation)?.focus({ preventScroll: true }); } }
+  }
   if (btn.hasAttribute("data-final")) repondreFinal(btn);
   if (btn.hasAttribute("data-suite")) {
     if (bonnes === examen.length) location.hash = "diplome";

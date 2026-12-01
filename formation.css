@@ -393,3 +393,29 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
 }
 .fo-clefs-grille .fo-clef-p { font-size: 18px; }
 .fo-clefs-grille .fo-clef-n { font-size: 24px; height: 44px; }
+
+/* Parcours court (décembre 2026, sur le modèle de la chrysalide de Psytest) :
+   l'essentiel en une minute, les situations une par une, trois idées à retenir, le chapitre complet replié. */
+.fo-page [hidden] { display: none !important; }
+.fo-court { background: var(--card); border: 1px solid var(--line-soft); border-left: 5px solid var(--anis); border-radius: 14px; padding: 16px 20px; display: grid; gap: 12px; }
+.fo-court .fo-h { margin: 0; }
+.fo-court-txt { margin: 0; font-size: 17.5px; line-height: 1.55; }
+.fo-court .fo-fig { margin: 0; }
+.fo-exo-prog { height: 8px; border-radius: 99px; background: var(--line-soft); overflow: hidden; }
+.fo-exo-prog i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--sapin-mid, #1d5c50); transition: width .3s ease; }
+.fo-exo-pas .fo-sit:first-child { border-top: 0; padding-top: 4px; }
+.fo-sit-suite { justify-self: start; }
+.fo-synth { display: grid; gap: 14px; border: 2px solid var(--anis); border-radius: 20px; padding: clamp(18px, 3vw, 26px); background: #f5fbdc; }
+.fo-synth .fo-h { margin: 0; }
+.fo-synth .fo-h:focus { outline: none; }
+.fo-synth .fo-piece { background: var(--card); }
+.fo-idees { margin: 0; padding: 0; list-style: none; counter-reset: idee; display: grid; gap: 10px; }
+.fo-idees li { counter-increment: idee; display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; font-size: 17px; line-height: 1.5; }
+.fo-idees li::before { content: counter(idee); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sapin); color: var(--anis); font: 800 15px/1 var(--title); }
+.fo-toi { background: var(--card); }
+.fo-complet { border-left: 5px solid var(--sapin); }
+.fo-complet > summary { font-size: 18px; }
+.fo-complet > summary small { display: block; font: 600 13.5px/1.3 var(--font); color: var(--muted); margin-top: 2px; }
+.fo-complet[open] { padding-bottom: 18px; }
+.fo-complet[open] > * + * { margin-top: 16px; }
+@media print { .fo-complet { display: block; } .fo-synth[hidden] { display: grid !important; } }

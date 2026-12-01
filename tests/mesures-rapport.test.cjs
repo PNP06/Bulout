@@ -1186,3 +1186,18 @@ test("l'export Synthèse seule est distinct du PDF essentiel et exclut les annex
   assert.match(css, /\.rapport\.pdf-synthese \.rp-syn-schema/);
   assert.match(css, /\.rapport\.pdf-synthese \.rp-couv/);
 });
+
+test("parcours court : chaque chapitre a trois situations, trois idées, une question pour soi, et le chapitre complet replié", async () => {
+  const { chapitres } = await import(path.join(ROOT, "formation-contenu.js"));
+  assert.equal(chapitres.length, 11);
+  for (const [i, c] of chapitres.entries()) {
+    assert.equal(c.exo.situations.length, 3, `chapitre ${i + 1} : trois situations`);
+    assert.equal(c.idees.length, 3, `chapitre ${i + 1} : trois idées à retenir`);
+    assert.ok(c.toi && c.toi.endsWith("?"), `chapitre ${i + 1} : une question « Et toi ? »`);
+    assert.ok(c.retenir, `chapitre ${i + 1} : l'essentiel en une minute`);
+  }
+  const js = read("parcours.js");
+  assert.match(js, /<details id="s-complet" class="fo-details fo-complet"><summary>Le chapitre complet, version longue/);
+  assert.match(js, /data-sit-suite/);
+  assert.match(js, /id="s-retenir-ch" class="fo-synth"/);
+});
