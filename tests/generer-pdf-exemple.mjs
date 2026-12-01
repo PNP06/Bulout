@@ -39,6 +39,9 @@ try {
   // Le parcours réel conditionne le questionnaire à la formation/diplôme.
   // Seul ce banc d'essai contourne cette navigation : les calculs et le rapport sont intacts.
   await page.route("**/parcours.js",route=>route.abort());
+  // Le pied DD Lab est servi par ddlab.fr : on le simule, pour vérifier qu'il ne s'imprime pas dans le rapport.
+  await page.route("https://ddlab.fr/pied.js",route=>route.fulfill({contentType:"text/javascript",
+    body:"(()=>{const e=document.createElement('ddlab-pied');e.style.cssText='all:initial;display:block';e.attachShadow({mode:'open'}).innerHTML='<footer style=\"text-align:center;font:13px/1.5 system-ui\">© 2026 David Devesa · ddlab.fr · Mentions légales et droits d’auteur</footer>';document.body.appendChild(e);})();"}));
   await page.goto(`http://127.0.0.1:${port}/test.html`,{waitUntil:"load"});
   await page.waitForFunction(()=>Boolean(window.BullOutDebug && document.querySelector('input[name="A1"]') && document.querySelector("#results")));
   const synth=await page.evaluate(()=>{
