@@ -240,3 +240,12 @@ function label(chapitre) {
 
 // Les deux mises en page ensemble : le CSS montre la large sur ordinateur, l'étroite sur téléphone.
 export const schemaDouble = (o = {}) => schema({ ...o, etroit: false }) + schema({ ...o, etroit: true });
+
+// Une seule colonne du schéma large (0 = le travail, 1 = toi, 2 = l'impact) : le rapport la montre en tête de chaque partie.
+// Même dessin que le schéma complet, recadré : chaque réponse reste à la même place d'une page à l'autre.
+export function schemaColonne({ d = SAM, col = 0, titre = "", classe = "rp-colonne" } = {}) {
+  const X = [18, 314, 610], H = [552, 552, 462];
+  return schema({ d, jauges: false, titre, classe })
+    .replace(/viewBox="[^"]*"/, `viewBox="${X[col] - 8} 0 288 ${H[col]}"`)
+    .replace(`class="${classe} large"`, `class="${classe}"`);
+}

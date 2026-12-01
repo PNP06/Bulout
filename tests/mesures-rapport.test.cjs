@@ -41,9 +41,9 @@ function debugApi(responses = null) {
 function composerRapport() {
   // Le schéma (schema.js) est inliné : mêmes fonctions que dans le navigateur, sans les mots-clés de module.
   const schema = read("schema.js").replace(/^export\s+/gm, "");
-  const code = "const { schemaDouble } = (() => {\n" + schema + "\nreturn { schemaDouble };\n})();\n" + read("rapport.js")
+  const code = "const { schemaDouble, schemaColonne } = (() => {\n" + schema + "\nreturn { schemaDouble, schemaColonne };\n})();\n" + read("rapport.js")
     .replace(/^import\s+\{\s*chapitres\s*\}\s+from\s+["']\.\/formation-contenu\.js["'];?\s*/m, "")
-    .replace(/^import\s+\{\s*schemaDouble\s*\}\s+from\s+["']\.\/schema\.js["'];?\s*/m, "");
+    .replace(/^import\s+\{\s*schemaDouble(,\s*schemaColonne)?\s*\}\s+from\s+["']\.\/schema\.js["'];?\s*/m, "");
   const root = { addEventListener() {}, querySelectorAll() { return []; }, querySelector() { return null; } };
   const document = { querySelector() { return root; }, addEventListener() {} };
   const window = { addEventListener() {} };
@@ -148,10 +148,13 @@ for (const value of [0, 1, 2, 3, 4]) {
     assert.match(html, />Depuis quand \?</);
     assert.match(html, />L&#39;absurde<|>L'absurde</);
     assert.match(html, /Ton travail t&#39;aide-t-il assez \?|Ton travail t'aide-t-il assez \?/);
-    // Les trois cadrans du rapport sont les trois jauges : ton travail, ta fatigue, les impacts.
-    assert.match(html, /<p class="k">Ton travail<\/p>/);
-    assert.match(html, /<p class="k">Ta fatigue<\/p>/);
-    assert.match(html, /<p class="k">Les impacts<\/p>/);
+    // Les trois jauges de la page 1 : ton travail, ta fatigue, ce que ça change, chacune avec quatre thèmes.
+    assert.match(html, /<p class="k"[^>]*>Ton travail<\/p>/);
+    assert.match(html, /<p class="k"[^>]*>Ta fatigue<\/p>/);
+    assert.match(html, /<p class="k"[^>]*>Ce que ça change<\/p>/);
+    const page1 = html.slice(html.indexOf('data-page="synthese"'), html.indexOf('data-page="lire"'));
+    assert.equal((page1.match(/<ul class="rp-feux"[\s\S]*?<\/ul>/g) || []).map((ul) => (ul.match(/<li /g) || []).length).join(","), "4,4,4");
+    assert.doesNotMatch(page1, /undefined|NaN/);
     // Une réponse n'est dessinée qu'à un seul endroit ; plus de fils entre les colonnes.
     const large = html.match(/<svg class="rp-ensemble large"[\s\S]*?<\/svg>/)[0];
     assert.equal((large.match(/>Épuisement</g) || []).length, 1);
@@ -233,17 +236,22 @@ function pageDuRapport(html, id) {
   return html.slice(start, next >= 0 ? next : undefined);
 }
 
-test("le rapport se lit comme la formation : synthèse, avant de lire, neuf étapes, outils et annexes", () => {
+test("le rapport suit les trois jauges : page 1, une partie par jauge (le travail d'abord), agir, le schéma complet, outils", () => {
   const html = composer(fixture(2));
-  const ordre = ["synthese", "lire", "fatigue", "signes", "balance", "retour", "absurde", "rps", "autour", "plan", "portes", "travail", "carnet", "annexes"];
+  const ordre = ["synthese", "lire", "partie-travail", "balance", "retour", "absurde", "rps", "partie-fatigue", "fatigue", "autour", "partie-impacts", "signes", "plan", "portes", "recap", "ressources", "travail", "carnet", "annexes"];
   const positions = ordre.map((id) => html.indexOf('data-page="' + id + '"'));
   assert.ok(positions.every((n) => n >= 0), "Page absente");
   assert.ok(positions.every((n, i) => i === 0 || n > positions[i - 1]), "Parcours mal ordonné");
   assert.match(html, /class="rp-rail"/);
   assert.match(html, /Le parcours/);
-  assert.match(html, /Quatre constats à examiner ensemble/);
-  assert.match(html, /Étape 3 sur 9/);
-  assert.match(html, /data-tete="ÉTAPE 3 SUR 9 · TON TRAVAIL T'AIDE-T-IL ASSEZ \?"/);
+  assert.match(html, /Partie 1 · Ton travail · 1\.1/);
+  assert.match(html, /data-tete="PARTIE 1 · TON TRAVAIL · TON TRAVAIL T'AIDE-T-IL ASSEZ \?"/);
+  // Chaque partie s'ouvre sur sa colonne du schéma ; le schéma complet ne vient qu'à la fin.
+  for (const id of ["partie-travail", "partie-fatigue", "partie-impacts"]) assert.match(pageDuRapport(html, id), /<svg class="rp-colonne"/);
+  assert.doesNotMatch(pageDuRapport(html, "synthese"), /rp-ensemble/);
+  assert.match(pageDuRapport(html, "recap"), /rp-ensemble large/);
+  // Chaque sous-partie dit ce que ça veut dire et une seule chose à faire.
+  for (const id of ["balance", "retour", "absurde", "rps", "fatigue", "autour", "signes"]) assert.match(pageDuRapport(html, id), /Ce que ça veut dire[\s\S]*Quoi faire/);
   // Les deux rituels de la semaine, dans l'étape « plan ».
   const plan = pageDuRapport(html, "plan");
   assert.match(plan, /Vendredi soir/);
@@ -404,7 +412,7 @@ test("les réponses uniformes sont signalées dans la synthèse sans invalider l
   assert.match(lire, /Ces réponses se lisent-elles facilement/);
   assert.match(lire, /Certains contrastes sont peu informatifs/);
   assert.match(lire, /ne mesure ni la sincérité ni la validité clinique/);
-  assert.match(pageDuRapport(html, "synthese"), /Quatre constats à examiner ensemble/);
+  assert.match(pageDuRapport(html, "synthese"), /class="rp-j3"/);
 });
 
 test("les différences entre dimensions restent descriptives, même lorsque les réponses varient", () => {
@@ -473,7 +481,7 @@ test("la pause satirique peut être entièrement passée sans créer de faux sco
   assert.match(bsPage, /aucun indice calculé/);
   assert.doesNotMatch(bsPage, /null\s*%|0\s*% du barème/);
   assert.doesNotMatch(bsPage, /Profil fictif|À sortir en réunion/);
-  assert.match(html, /Quatre constats à examiner ensemble/);
+  assert.match(pageDuRapport(html, "synthese"), /L(&#39;|')absurde<\/span><b>non renseigné/);
 });
 
 test("le bullshitomètre fait partie du parcours, les anciennes sauvegardes « passées » restent lisibles", () => {
@@ -946,15 +954,17 @@ test("le test PDF couvre vraiment 88 réponses fictives et ne collecte aucune do
 });
 
 // ───────── V3 : synthèse qui commence par l'essentiel, et schéma construit au fil des chapitres.
-test("la synthèse ouvre sur le feu et les trois cadrans, raconte en mots, puis renvoie aux étapes", () => {
-  const html = pageDuRapport(composer(fixture(3)), "synthese");
-  const tete = html.indexOf('class="rp-tete"'), histoire = html.indexOf('class="rp-histoire"'), suite = html.indexOf('class="rp-syn-priorites"'), fil = html.indexOf('class="rp-fil-syn"'), vue = html.indexOf('class="rp-vue"');
-  assert.ok(tete > 0 && histoire > tete && suite > histoire && fil > suite && vue > fil, "ordre attendu : feu et cadrans, histoire, par quoi commencer, fil des étapes, schéma");
-  assert.match(html, /data-aller="fatigue"/);
-  assert.match(html, /data-aller="signes"/);
+test("la page 1 ouvre sur le feu, trois jauges à quatre thèmes, puis donc et par quoi commencer", () => {
+  const all = composer(fixture(3));
+  const html = pageDuRapport(all, "synthese");
+  const tete = html.indexOf('class="rp-tete"'), j3 = html.indexOf('class="rp-j3"'), suite = html.indexOf('class="rp-syn-priorites"');
+  assert.ok(tete > 0 && j3 > tete && suite > j3, "ordre attendu : feu, trois jauges, donc et par quoi commencer");
+  for (const id of ["partie-travail", "partie-fatigue", "partie-impacts", "balance", "retour", "fatigue", "signes"]) assert.match(html, new RegExp('data-aller="' + id + '"'));
   assert.match(html, /<b>Donc :<\/b>/);
-  assert.match(html, /Trois questions à emporter/);
-  assert.match(html, /data-aller="lire"/);
+  assert.match(html, /Ce qui te tient/);
+  assert.doesNotMatch(html, /Trois questions à emporter|rp-histoire|rp-fil-syn|rp-vue/);
+  // Les trois questions passent dans la partie Agir.
+  assert.match(pageDuRapport(all, "plan"), /Trois questions à emporter/);
 });
 
 function schemaApi() {
@@ -1145,7 +1155,7 @@ test("les questions de synthèse évitent le manager quand le climat est déclar
     const contexte = f.result.contextAnswers.find((x) => x.id === id);
     assert.ok(contexte, "Contexte manquant : " + id);
     contexte.yes = true;
-    const synthese = pageDuRapport(composer(f), "synthese");
+    const synthese = pageDuRapport(composer(f), "plan");
     assert.match(synthese, /Pour un interlocuteur sûr/);
     assert.doesNotMatch(synthese, /<span class="k">Pour ton manager<\/span>/);
     assert.match(synthese, /sans devoir passer par mon manager/);
@@ -1153,11 +1163,11 @@ test("les questions de synthèse évitent le manager quand le climat est déclar
 });
 
 test("la synthèse sépare observations et attribution causale non démontrée", () => {
-  const synthese = pageDuRapport(composer(fixture(2)), "synthese");
-  assert.match(synthese, /Quatre constats à examiner ensemble/);
+  const html = composer(fixture(2));
+  const synthese = pageDuRapport(html, "synthese");
   assert.match(synthese, /sans prétendre démontrer ce qui cause quoi/);
   assert.doesNotMatch(synthese, /c'est fréquent quand l'usure s'installe/);
-  assert.match(synthese, /quel fait précis montre/);
+  assert.match(pageDuRapport(html, "plan"), /quel fait précis montre/);
 });
 
 test("audit 2026-12 : la synthèse ne dit jamais « depuis pas de difficulté » et reste cohérente quand tout est à surveiller", () => {

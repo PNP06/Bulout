@@ -921,3 +921,108 @@ button.rp-cadran:focus-visible { outline: 3px solid var(--orange); outline-offse
   .rp-site-acc { font-size: 9pt; }
   .rp-apres ol { gap: 2pt; font-size: 9pt; }
 }
+
+/* ───────── V5 : trois jauges en page 1, une partie par jauge (décembre 2026) ───────── */
+.rp-j3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.rp-j { display: grid; align-content: start; gap: 10px; padding: 14px 16px 16px; border-radius: 16px; background: var(--card, #fffdf8);
+  border: 1px solid var(--line-soft, #e3dccd); border-top: 6px solid var(--c); }
+.rp-j p { margin: 0; }
+.rp-j-tete { display: grid; grid-template-columns: 86px 1fr; gap: 10px; align-items: center; }
+.rp-j-tete svg { width: 86px; display: block; }
+.rp-j .k { font: 800 11.5px/1.2 var(--title); letter-spacing: .08em; text-transform: uppercase; color: var(--orange-ink, #b4512b); }
+.rp-j .t { margin-top: 2px; font: 800 20px/1.2 var(--title); color: var(--sapin, #123a33); }
+.rp-feux { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.rp-feux li > button, .rp-feux li > span { display: grid; grid-template-columns: 14px 1fr auto; gap: 8px; align-items: center; width: 100%;
+  padding: 6px 8px; border: 0; border-radius: 8px; background: var(--bg, #fbf7ef); font: inherit; color: inherit; text-align: left; }
+.rp-feux li > button { cursor: pointer; }
+.rp-feux li > button:hover { background: var(--creme, #f6efe2); }
+.rp-feux li > button:focus-visible { outline: 3px solid var(--orange); outline-offset: 1px; }
+.rp-feux i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px rgba(255, 255, 255, .9); }
+.rp-feux .l { font-size: 14px; line-height: 1.3; }
+.rp-feux b { font: 700 13px/1.2 var(--font); color: var(--muted, #4a5f5a); text-align: right; }
+.rp-j-phrase { font-size: 14.5px; line-height: 1.45; }
+.rp-j-lien { justify-self: start; padding: 0; border: 0; background: none; font: 700 13.5px/1.3 var(--font); color: var(--sapin-mid); cursor: pointer; text-decoration: underline; }
+.rp-reperes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 0; }
+.rp-reperes div { padding: 10px 14px; border-radius: 12px; background: var(--bg, #fbf7ef); border-left: 4px solid var(--sapin-mid); }
+.rp-reperes dt { font: 800 11.5px/1.2 var(--title); letter-spacing: .08em; text-transform: uppercase; color: var(--sapin-mid); }
+.rp-reperes dd { margin: 3px 0 0; font-size: 14.5px; line-height: 1.45; }
+.rp-syn-priorites .rp-donc { margin: 0 0 10px; color: var(--creme); }
+.rp-partie { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 16px; align-items: start; }
+.rp-col-fig { margin: 0; display: grid; gap: 6px; padding: 10px; border-radius: 16px; background: var(--bg, #fbf7ef); border: 1px solid var(--line-soft, #e3dccd); }
+.rp-colonne { display: block; width: 100%; height: auto; }
+.rp-dans-partie ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rp-dans-partie button { display: flex; justify-content: space-between; gap: 10px; align-items: center; width: 100%; padding: 10px 14px; border: 1px solid var(--line-soft, #e3dccd);
+  border-radius: 10px; background: var(--card, #fffdf8); font: 600 15px/1.35 var(--font); color: inherit; text-align: left; cursor: pointer; }
+.rp-dans-partie button:hover { border-color: var(--sapin-mid); }
+.rp-sens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.rp-sens section { padding: 12px 16px; border-radius: 14px; background: #e6efe9; border-left: 4px solid var(--sapin-mid); }
+.rp-sens section.faire { background: #f3f8d6; border-left-color: #8aa21b; }
+.rp-sens .k { margin: 0 0 4px; font: 800 11.5px/1.2 var(--title); letter-spacing: .08em; text-transform: uppercase; color: var(--sapin-mid); }
+.rp-sens p:last-child { margin: 0; font-size: 15px; line-height: 1.5; }
+.rp-lire-parties { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; counter-reset: pa; }
+.rp-lire-parties li { counter-increment: pa; display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--bg, #fbf7ef); border: 1px solid var(--line-soft, #e3dccd); }
+.rp-lire-parties b::before { content: counter(pa) ". "; color: var(--orange-ink, #b4512b); }
+.rp-lire-parties span { font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.rp-fil li.ouv > button { font-weight: 800; }
+@media (max-width: 760px) {
+  .rp-j3, .rp-partie, .rp-sens { grid-template-columns: minmax(0, 1fr); }
+  .rp-lire-parties { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rp-col-fig { max-width: 360px; }
+}
+@media print {
+  .rp-j3 { gap: 6pt; break-inside: avoid; }
+  .rp-j { padding: 7pt 8pt 8pt; gap: 5pt; border-radius: 8pt; border-top-width: 4pt; break-inside: avoid; }
+  .rp-j-tete { grid-template-columns: 54pt 1fr; gap: 6pt; }
+  .rp-j-tete svg { width: 54pt; }
+  .rp-j .k { font-size: 7.5pt; }
+  .rp-j .t { font-size: 12.5pt; }
+  .rp-feux li > button, .rp-feux li > span { padding: 2.5pt 4pt; gap: 4pt; grid-template-columns: 8pt 1fr auto; }
+  .rp-feux i { width: 7pt; height: 7pt; }
+  .rp-feux .l { font-size: 8pt; }
+  .rp-feux b { font-size: 7.5pt; }
+  .rp-j-phrase { font-size: 8.5pt; line-height: 1.35; }
+  .rp-j-lien { display: none; }
+  .rp-j-grand .rp-j-lien { display: none; }
+  .rp-reperes div { padding: 5pt 8pt; }
+  .rp-reperes dd { font-size: 9pt; }
+  .rp-reperes .rp-lien { display: none; }
+  .rp-partie { grid-template-columns: minmax(0, 1fr) 62mm; gap: 8pt; break-inside: avoid; }
+  .rp-col-fig { padding: 4pt; }
+  .rp-colonne { max-height: 120mm; }
+  .rp-sens { gap: 6pt; break-inside: avoid; }
+  .rp-sens section { padding: 6pt 9pt; }
+  .rp-sens p:last-child { font-size: 9.5pt; }
+  .rp-dans-partie button { padding: 4pt 8pt; font-size: 9.5pt; }
+  .rp-lire-parties li { padding: 6pt 8pt; }
+  .rp-lire-parties span { font-size: 8.5pt; }
+  .rp-couv-jauges { margin-top: 6mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+  .rp-couv-j { padding: 6mm 4mm 5mm; border-radius: 5mm; background: #f6efe2 !important; color: #123a33; text-align: center; }
+  .rp-couv-j svg { width: 42mm; display: block; margin: 0 auto 2mm; }
+  .rp-couv-j p { margin: 0; }
+  .rp-couv-j .k { font: 800 9pt/1.2 Poppins, Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #b4512b; }
+  .rp-couv-j .t { margin-top: 1mm; font: 800 17pt/1.15 Poppins, Arial, sans-serif; }
+}
+@media print {
+  /* Page 1 tient sur une page, même avec le bandeau de sécurité. */
+  .rp-page[data-page="synthese"] .rp-syn-head h2 { font-size: 19pt; margin: 0; }
+  .rp-page[data-page="synthese"] .rp-syn-head p { font-size: 8.5pt; line-height: 1.35; }
+  .rp-page[data-page="synthese"] .rp-securite { padding: 6pt 9pt; font-size: 8.5pt; }
+  .rp-page[data-page="synthese"] .rp-securite p, .rp-page[data-page="synthese"] .rp-securite li { font-size: 8.5pt; line-height: 1.35; margin: 0; }
+  .rp-page[data-page="synthese"] .rp-verdict { padding: 6pt 10pt; }
+  .rp-page[data-page="synthese"] .rp-verdict .t { font-size: 12pt; }
+  .rp-page[data-page="synthese"] .rp-verdict p { font-size: 8.5pt; }
+  .rp-page[data-page="synthese"] > * + * { margin-top: 6pt; }
+  .rp-j3-cadre { font-size: 8pt; margin: 0; }
+  .rp-page[data-page="synthese"] .rp-syn-priorites { padding: 8pt 11pt; gap: 6pt; }
+  .rp-page[data-page="synthese"] .rp-syn-priorites p { font-size: 8.5pt; }
+  .rp-page[data-page="synthese"] .rp-syn-priorites h3 { font-size: 11pt; margin: 2pt 0 4pt; }
+  .rp-page[data-page="synthese"] .rp-priorites-liens, .rp-page[data-page="synthese"] .rp-syn-suite { display: none !important; }
+  /* « Comment lire » tient sur une page : le sommaire est dans la marge, la méthode en annexe. */
+  .rp-page[data-page="lire"] .rp-sommaire2, .rp-page[data-page="lire"] .rp-methode { display: none !important; }
+}
+@media print {
+  /* Le récapitulatif : titre et schéma complet sur la même page. */
+  .rp-page[data-page="recap"] .rp-vue { padding: 4pt; gap: 4pt; }
+  .rp-page[data-page="recap"] .rp-ensemble.large { display: block; width: auto; max-width: 100%; max-height: 205mm; margin: 0 auto; }
+  .rp-page[data-page="recap"] .rp-legende { font-size: 8pt; line-height: 1.35; }
+}

@@ -3,7 +3,7 @@
 // (les 9 pièces annoncées par les chapitres), puis des annexes qui montrent le calcul, les réponses et les sources.
 // Rien n'est envoyé : tout est calculé et affiché dans cet onglet.
 import { chapitres } from "./formation-contenu.js";
-import { schemaDouble } from "./schema.js";
+import { schemaDouble, schemaColonne } from "./schema.js";
 
 const VERSION = "2026.11.4-rps";
 const C = { sapin: "#123a33", mid: "#1d5c50", creme: "#f6efe2", card: "#fffdf8", anis: "#d8f25c", orange: "#e8794f", ink: "#b4512b", piste: "#e3dccd", rouge: "#b3261e" };
@@ -661,14 +661,15 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
   const listeR = (ks) => `<ol class="rp-items">${(r.exchangeAnswers || []).filter((_, k) => ks.includes(k)).map((a) => { const k = r.exchangeAnswers.indexOf(a); const risque = k < 3 ? 4 - a.value : a.value; return `<li class="${risque >= 3 ? "haut" : ""}"><span class="rp-id">${a.id}</span><span class="rp-q">${esc(a.question)}</span><span class="rp-a">${jauge(risque)}<span>${esc(ratingLabels[a.value].replace(/^\d+\s*-\s*/, ""))}${k < 3 ? " <small>(compté à l'envers)</small>" : ""}</span></span></li>`; }).join("")}</ol>`;
   const FILS = {
     fatigue: [
-      fil({ titre: "Le repos", ids: ["F1", "F2", "F3"], explique: "Décrocher le soir, dormir, garder ses loisirs : c'est là que la fatigue se répare, ou pas.", agir: "protège un moment fixe sans messages du travail, et tiens-le une semaine." }),
+      fil({ titre: "Le repos", ids: ["F1", "F2"], explique: "Décrocher le soir et dormir : c'est là que la fatigue se répare, ou pas.", agir: "protège un moment fixe sans messages du travail, et tiens-le une semaine." }),
       fil({ titre: "L'épuisement", ids: ["A1", "A2", "A3", "A4", "A5", "A6"], explique: "Être vidé·e, ne plus récupérer même après un repos court : le premier des trois signes.", agir: "regarde ce qui, dans le travail, empêche la récupération avant de chercher à « tenir mieux »." }),
-      fil({ titre: "Le corps et la sécurité", ids: ["F4", "F5", "F6"], explique: "Symptômes physiques, stratégies pour tenir ou dormir, erreurs liées à la fatigue : des signaux à ne pas laisser seuls.", agir: haut("F5") || haut("F6") ? "parles-en à un médecin, sans attendre un nouveau score." : "" })
     ],
     signes: [
       fil({ titre: "La distance", ids: ["B1", "B2", "B3", "B4", "B5", "B6"], explique: "Le cynisme, le retrait, l'envie de ne plus s'impliquer. Elle protège parfois, elle signale souvent." }),
       fil({ titre: "L'efficacité", ids: ["C1", "C2", "C4", "C6"], explique: "Le doute sur ce que tu fais et sur ta compétence. Il vient souvent de conditions qui empêchent de bien faire." }),
-      fil({ titre: "Le sens", ids: ["C3", "C5"], explique: "Finir ses journées en ayant été utile, se reconnaître dans son travail. Il se relit à l'étape de l'absurde." })
+      fil({ titre: "Le sens", ids: ["C3", "C5"], explique: "Finir ses journées en ayant été utile, se reconnaître dans son travail. Il se relit avec l'absurde, dans la partie sur le travail." }),
+      fil({ titre: "Le corps et la sécurité", ids: ["F4", "F5", "F6"], explique: "Symptômes physiques, stratégies pour tenir ou dormir, erreurs liées à la fatigue : des signaux à ne pas laisser seuls.", agir: haut("F5") || haut("F6") ? "parles-en à un médecin, sans attendre un nouveau score." : "" }),
+      fil({ titre: "Ta vie hors travail", ids: ["F3"], explique: "Les loisirs et les liens qu'on réduit pour tenir : souvent le premier sacrifice, et celui qui manque le plus." })
     ],
     balance: [
       fil({ titre: "Ce qu'on te demande", ids: ["D1", "D2", "D3", "D4", "D5", "D6"], explique: "Quantité, urgences, priorités, responsabilités sans moyens, charge émotionnelle, dysfonctionnements à compenser.", agir: "liste tes tâches et demande ce qui sort, ce qui attend, qui arbitre." }),
@@ -690,8 +691,7 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
       bref: `${cap(MOTS_RECUP[nRecup])}. Le soir, tu rumines ${freq("F1")} ; ton sommeil est perturbé ${freq("F2")}${conge && conge !== "pas de difficulté" ? ` ; en congé : ${conge}` : ""}. Avec l'épuisement (${niv(sr.A).mot}), ta fatigue est <b>${JAUGE_MOTS.fatigue[nFatigue]}</b>.`,
       corps: `<div class="rp-duo"><div>${recupCorps(recupScore, ["F4", "F5", "F6"].reduce((n, id) => n + item(id).riskScore, 0))}<p class="rp-legende">Chaque barre résume trois questions, sur 12. Ni une quantité d'énergie, ni une mesure clinique.</p></div>
         <div>${carte(`Ce que tes réponses disent ${tag(sr.F)}`, `<p>${esc(sr.F.comment)}</p>`)}
-        ${carte("Ce qui aide le plus", `<p>${nRecup >= 2 ? "Le détachement : un vrai temps sans penser au travail, protégé. Puis regarder ce qui, dans le travail, empêche de décrocher (messages du soir, urgences, dossiers sans fin)." : "Garder ce qui te permet de décrocher aujourd'hui : c'est une protection, pas un luxe."}</p>`, "fort")}</div></div>
-        ${haut("F5") || haut("F6") ? `<p class="rp-cle"><b>À ne pas laisser de côté :</b> ${[haut("F5") ? "des stratégies pour tenir ou dormir (F5)" : "", haut("F6") ? "des erreurs ou quasi-accidents liés à la fatigue (F6)" : ""].filter(Boolean).join(" et ")}. Ce sont des signaux de sécurité : parles-en à un médecin.</p>` : ""}`,
+        ${carte("Ce qui aide le plus", `<p>${nRecup >= 2 ? "Le détachement : un vrai temps sans penser au travail, protégé. Puis regarder ce qui, dans le travail, empêche de décrocher (messages du soir, urgences, dossiers sans fin)." : "Garder ce qui te permet de décrocher aujourd'hui : c'est une protection, pas un luxe."}</p>`, "fort")}</div></div>`,
       reponses: reponses(sr.F, sec.F, ratingLabels, r),
       comprendre: pourComprendre("Fatigue, stress ou usure", `<p>Le stress est une réaction d'adaptation à une exigence. La fatigue se répare avec le repos. Le burn-out est décrit par l'OMS (CIM-11, 2019) comme un <b>phénomène lié au travail</b>, résultant d'un stress chronique au travail qui n'a pas été géré avec succès. Ce n'est pas une maladie dans la classification, et aucun test sanguin ou hormonal ne le mesure chez une personne.</p><p>Les changements pendant un congé ou à la reprise peuvent éclairer le rôle du travail, sans démontrer à eux seuls une causalité. Une fatigue persistante peut également avoir d'autres origines.</p>`, chapLien(1)),
       garder: "Le repos dit si tu récupères. On regarde maintenant ce que l'usure change chez toi."
@@ -706,7 +706,8 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
         <div>${r.modelReadings[0].lines.map((l) => `<p>${esc(l)}</p>`).join("")}
         ${sr.B.score >= 7 ? `<p class="rp-cle"><b>La distance n'est pas un défaut d'attitude.</b> Elle peut protéger, signaler un désengagement, ou être un symptôme. Ces questions ne tranchent pas seules.</p>` : ""}
         ${haut("A2") ? `<p class="rp-cle"><b>Question clé :</b> même un repos court ne te fait plus récupérer (A2). Cette réponse appelle à examiner sa durée, la récupération, les contraintes du travail et d'autres causes possibles.</p>` : ""}</div></div>
-        <p>La partie C mêle deux choses : l'<b>efficacité perçue</b> (${MOTS[nv24(relatif24(efficacite, 16))]}, ${efficacite}/16) et le <b>sens</b> (${MOTSF[nv24(relatif24(perteSens, 8))]}, ${perteSens}/8). Le sens se retrouve à l'étape de l'absurde.</p>`,
+        <p>La partie C mêle deux choses : l'<b>efficacité perçue</b> (${MOTS[nv24(relatif24(efficacite, 16))]}, ${efficacite}/16) et le <b>sens</b> (${MOTSF[nv24(relatif24(perteSens, 8))]}, ${perteSens}/8). Le sens se retrouve aussi dans la partie sur le travail, avec l'absurde.</p>
+        ${haut("F5") || haut("F6") ? `<p class="rp-cle"><b>À ne pas laisser de côté :</b> ${[haut("F5") ? "des stratégies pour tenir ou dormir (F5)" : "", haut("F6") ? "des erreurs ou quasi-accidents liés à la fatigue (F6)" : ""].filter(Boolean).join(" et ")}. Ce sont des signaux de sécurité : parles-en à un médecin.</p>` : ""}`,
       reponses: `<h4 class="rp-h">Épuisement ${tag(sr.A)}</h4>${reponses(sr.A, sec.A, ratingLabels, r)}<h4 class="rp-h">Distance mentale ${tag(sr.B)}</h4>${reponses(sr.B, sec.B, ratingLabels, r)}<h4 class="rp-h">Efficacité et sens ${tag(sr.C)}</h4>${reponses(sr.C, sec.C, ratingLabels, r)}`,
       comprendre: pourComprendre("D'où viennent les trois signes", `<p>Maslach et Jackson ont construit en 1981 le Maslach Burnout Inventory autour de trois dimensions : épuisement émotionnel, dépersonnalisation (devenue « cynisme »), accomplissement personnel réduit. Schaufeli et ses collègues ont proposé en 2020 le Burnout Assessment Tool, qui garde l'épuisement et la distance mentale et ajoute les altérations cognitives et émotionnelles.</p><p>Les questions de Bull-Out reprennent ces dimensions avec des formulations nouvelles. Elles n'ont pas les propriétés mesurées de ces outils : on lit des tendances, pas un score normé.</p>`, chapLien(2)),
       garder: "Ces signes disent ce que tu vis. La suite cherche ce que ton travail te fait porter : d'abord, t'aide-t-il assez ?"
@@ -788,6 +789,8 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
         <h4 class="rp-h">Les 72 prochaines heures</h4><div class="rp-grille4">${r.plans.plan72h.map((b) => carte(b.title, ul(b.items.map(esc)))).join("")}</div>
         <h4 class="rp-h">Dans deux semaines</h4><div class="rp-duo">${r.plans.twoWeeks.map((b) => carte(b.title, ul(b.items.map(esc)))).join("")}</div>
         ${rituels}
+        <section class="rp-syn-questions"><h4 class="rp-h">Trois questions à emporter</h4>
+          <ul class="rp-q3">${questions.map(([k, q]) => `<li><span class="k">${esc(k)}</span>${esc(q)}</li>`).join("")}</ul></section>
         <p class="rp-carnet-lien"><button type="button" class="button secondary" data-aller="carnet">Préparer mon carnet de suivi sur deux et quatre semaines</button></p>`,
       reponses: "",
       comprendre: pourComprendre("Pourquoi commencer par le travail", `<p>Les recommandations de prévention (INRS) classent les actions : <b>primaire</b>, agir sur les causes (charge, organisation) ; <b>secondaire</b>, aider les personnes à faire face ; <b>tertiaire</b>, soigner et accompagner le retour. Les plus efficaces sur la durée sont primaires.</p><p><b>Si des difficultés persistent :</b> examine séparément les demandes, les aides et le retentissement sur ta santé. <b>Si la sécurité ou le fonctionnement se dégradent :</b> demande un avis de santé, sans attendre un nouveau score.</p>`, chapLien(9)),
@@ -813,6 +816,27 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
       garder: "Garde ce rapport et refais le questionnaire dans deux à quatre semaines : c'est la trajectoire qui compte."
     }
   ];
+  // Le rapport suit les trois jauges : le travail d'abord (l'exposition), puis ta fatigue, puis ce que ça change, puis agir.
+  const ORDRE = ["balance", "retour", "absurde", "rps", "fatigue", "autour", "signes", "plan", "portes"];
+  etapes.sort((a, b) => ORDRE.indexOf(a.id) - ORDRE.indexOf(b.id));
+  const PARTIE_DE = { balance: [1, "Ton travail"], retour: [1, "Ton travail"], absurde: [1, "Ton travail"], rps: [1, "Ton travail"], fatigue: [2, "Ta fatigue"], autour: [2, "Ta fatigue"], signes: [3, "Ce que ça change"], plan: [4, "Agir"], portes: [4, "Agir"] };
+  // Chaque sous-partie dit, après le schéma : ce que ça veut dire (deux ou trois lignes) et une seule chose à faire.
+  const SENS = {
+    balance: [pesee1.penche > 0 ? "Les demandes dépassent ce qui t'aide à y répondre. Ce n'est pas une question de volonté : quand l'aide manque, la même charge use davantage." : pesee1.penche < 0 ? "L'aide suit ce qu'on te demande. C'est une protection : elle permet de tenir une charge forte sans s'user." : "Demandes et aides se compensent à peu près. Une aide qui disparaît ferait vite pencher la balance.",
+      manqueRessource.riskScore >= 3 ? `Retrouver une aide : ${RESSOURCES[manqueRessource.id][0].toLowerCase()}. La question à poser : « ${Q_RESSOURCE[manqueRessource.id]} »` : nD >= 2 ? "Liste ce qui t'est demandé cette semaine, et demande ce qu'on retire, reporte ou simplifie." : "Garde ce qui t'aide aujourd'hui : c'est ce qui rend la charge tenable."],
+    retour: [`${pesee2.penche > 0 ? "Tu donnes plus que tu ne reçois en estime, en équité, en salaire ou en perspectives. Quand ce déséquilibre dure, il use." : "L'échange tient : ce que tu donnes trouve un retour."}${surEngage !== null && surEngage >= 13 ? " Avoir du mal à refuser ou à décrocher entretient le déséquilibre." : ""}`,
+      manqueRetour.length ? `Prépare des faits pour parler de ${liste(manqueRetour)} : ce que tu as fait, depuis quand, avec quel résultat.` : surEngage !== null && surEngage >= 13 ? "Choisis une demande à refuser ou à reporter cette semaine, et observe ce qui se passe." : "Note ce qui a été reconnu ces dernières semaines : c'est ce qui entretient l'échange."],
+    absurde: [nAbsurde === null ? "Tu n'as pas répondu au bullshitomètre : cette case reste vide, sans conséquence sur le reste." : nAbsurde >= 2 ? "Une partie de ton travail te paraît inutile ou empêchée. Faire des choses qui ne servent à rien use autant que la surcharge : l'effort perd son sens." : "L'absurde reste limité dans ton travail. Le recul et l'humour aident, tant qu'ils ne cachent pas une vraie question.",
+      nAbsurde !== null && nAbsurde >= 2 ? "Choisis une tâche qui te paraît inutile et demande à quoi elle sert, pour qui, et ce qui se passerait sans elle." : "Si une tâche te paraît inutile, pose simplement la question de son utilité."],
+    rps: [famillesAllumees.length ? "Ces familles décrivent le travail, pas toi : on peut y être exposé·e sans être usé·e. Plusieurs familles en même temps, et qui durent, comptent davantage." : "Rien ne ressort nettement. Une ou deux questions par thème ne voient pas tout : une situation rare mais grave compte quand même.",
+      violences ? "Note les faits (dates, mots, témoins) et parles-en à un interlocuteur sûr : médecin du travail, représentants du personnel." : famillesAllumees.length ? "Décris une situation datée liée à la famille qui ressort le plus, et cherche à qui l'adresser." : "Rien de plus à faire ici. Une situation grave se traite pour elle-même, quand elle arrive."],
+    fatigue: [nRecup >= 2 ? "Le repos ne répare plus ce que le travail prend. C'est le signe le plus utile à suivre : une fatigue qui ne se répare plus finit par s'installer." : nFatigue >= 1 ? "Le repos répare encore, un peu moins bien. C'est le moment de protéger ce qui te permet de décrocher." : "Ta fatigue se répare avec le repos. Le travail fatigue, c'est normal : ici, le repos fait son travail.",
+      nRecup >= 2 ? "Protège un vrai temps sans travail chaque soir (pas de messages après une heure fixe), et repère ce qui, au travail, t'empêche de décrocher." : "Garde ce qui te permet de décrocher : c'est une protection, pas un luxe."],
+    autour: [`${forts.length ? "Tes appuis ne changent pas les scores ; ils changent ce que tu peux faire. On agit plus facilement en étant soutenu·e." : "Sans appui, on porte tout seul·e. Ce n'est pas un défaut : un appui se reconstruit."}${perso ? " Une vie perso lourde s'ajoute au travail sans l'effacer." : ""}`,
+      forts.length ? APPUIS[forts[0].id][2] : "Choisis une personne à qui parler cette semaine, même brièvement : un collègue, un proche, un médecin."],
+    signes: [coeurHauts.length ? "L'usure se voit dans ta façon de vivre le travail. Ces signes bougent quand les conditions changent : ils disent quoi surveiller, pas qui tu es." : lache >= 1 ? "Quelques signes apparaissent, sans être nets. Ils sont surtout utiles à suivre dans le temps." : "Pas de signe net d'usure sur ta relation au travail, ton corps ou ta vie hors travail.",
+      lache >= 2 ? "Parles-en à un médecin (traitant ou du travail) avec ce rapport, et refais le questionnaire dans deux à quatre semaines." : "Refais le questionnaire dans deux à quatre semaines : c'est la trajectoire qui compte."]
+  };
 
   // ───────── Modèles de lecture personnalisée (faits, limites, actions)
 // Synthèse : partir des réponses individuelles, pas d'un score global ou d'un verdict.
@@ -878,116 +902,150 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
       : hautes.length === 1 ? { n: 1, t: "Un signe ressort nettement", d: `${cap(nomsUsure(hautes))} ressort ; les autres tiennent encore. C'est le bon moment pour agir, avant que l'usure s'installe.` }
       : usureMax === 1 || sr.D.score >= 13 || sr.E.score >= 13 || tire || nFatigue || lache ? { n: 1, t: "Des éléments méritent attention", d: "Certaines réponses demandent de l’attention, sans être alarmantes. Les étapes montrent lesquelles et quoi en faire." }
         : { n: 0, t: "Peu de difficultés déclarées", d: "Ce questionnaire ne fait pas ressortir de difficultés fréquentes dans les domaines explorés. Il ne remplace pas une appréciation médicale ou professionnelle." };
-  // Les trois cadrans = les trois jauges du schéma : ton travail, ta fatigue, les impacts. Chacun ouvre son étape.
-  const cadran = (titre, n, mot, detail, aller) => {
-    const arc = (k) => { const a0 = Math.PI * (1 - k / 4), a1 = Math.PI * (1 - (k + 1) / 4) + 0.04; const pt = (a) => `${(60 + 46 * Math.cos(a)).toFixed(1)} ${(58 - 46 * Math.sin(a)).toFixed(1)}`; return `<path d="M${pt(a0)} A46 46 0 0 1 ${pt(a1)}" fill="none" stroke="${COUL[k]}" stroke-width="12" opacity="${k === n ? 1 : 0.28}"/>`; };
+  // ───────── Page 1 : trois jauges, quatre thèmes chacune (un feu de couleur et un mot), une phrase, puis par quoi commencer.
+  // Chaque jauge = le thème le plus lourd de ses quatre thèmes : aucun calcul nouveau, la page montre d'où vient le mot.
+  const arcs = (n, r = 46, cx = 60, cy = 58, ep = 12) => {
+    const arc = (k) => { const a0 = Math.PI * (1 - k / 4), a1 = Math.PI * (1 - (k + 1) / 4) + 0.04; const pt = (a) => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy - r * Math.sin(a)).toFixed(1)}`; return `<path d="M${pt(a0)} A${r} ${r} 0 0 1 ${pt(a1)}" fill="none" stroke="${COUL[k]}" stroke-width="${ep}" opacity="${k === n ? 1 : 0.28}"/>`; };
     const ang = Math.PI * (1 - (n + 0.5) / 4);
-    return `<button type="button" class="rp-cadran" data-aller="${aller}"><svg viewBox="0 0 120 66" aria-hidden="true">${[0, 1, 2, 3].map(arc).join("")}<line x1="60" y1="58" x2="${(60 + 34 * Math.cos(ang)).toFixed(1)}" y2="${(58 - 34 * Math.sin(ang)).toFixed(1)}" stroke="${C.sapin}" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="58" r="6" fill="${C.sapin}"/></svg>
-      <p class="k">${titre}</p><p class="t">${esc(cap(mot))}</p><p class="d">${esc(detail)}</p><span class="rp-cadran-lien" aria-hidden="true">Voir l'étape →</span></button>`;
+    return `<svg viewBox="0 0 120 66" aria-hidden="true">${[0, 1, 2, 3].map(arc).join("")}<line x1="${cx}" y1="${cy}" x2="${(cx + r * 0.74 * Math.cos(ang)).toFixed(1)}" y2="${(cy - r * 0.74 * Math.sin(ang)).toFixed(1)}" stroke="${C.sapin}" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="${C.sapin}"/></svg>`;
   };
-  const etapeTravail = ({ "la charge": "balance", "le manque d'aide": "balance", "l'effort sans retour": "retour", "l'absurde": "absurde" })[tireListe.find(([, k]) => k === tire)?.[0]] || "balance";
-  const bord = `<div class="rp-bord" role="group" aria-label="Tableau de bord : ton travail, ta fatigue, les impacts">
-    ${cadran("Ton travail", tire, JAUGE_MOTS.travail[tire], tire ? `Surtout ${enTete(tireListe, tire)}.` : "Le travail déclaré ne pèse pas fort.", etapeTravail)}
-    ${cadran("Ta fatigue", nFatigue, JAUGE_MOTS.fatigue[nFatigue], `${cap(MOTS_RECUP[nRecup])}.`, "fatigue")}
-    ${cadran("Les impacts", lache, JAUGE_MOTS.impacts[lache], lache ? `Surtout ${enTete(lacheListe, lache)}.` : "Pas de signe net d'usure.", "signes")}
-  </div>`;
-  const tete = `<div class="rp-tete"><div class="rp-verdict v${verdict.n}"><span class="rp-feu" aria-hidden="true">${[0, 1, 2, 3].map((k) => `<i class="${k === verdict.n ? "on" : ""}"></i>`).join("")}</span><div><p class="t">${verdict.t}</p><p>${verdict.d}</p></div></div>
-      ${bord}${LEGENDE_COULEURS}</div>`;
-
-  // Le moteur de lecture : quatre phrases en mots, puis une conclusion qui dépend du croisement travail / usure.
-  const usureN = Math.max(nFatigue, lache);
-  const histoire = [
-    { n: tire, k: "Ton travail", aller: etapeTravail, t: tire >= 2 ? `Ton travail pèse ${JAUGE_MOTS.travail[tire] === "très lourd" ? "très lourd" : "lourd"}, surtout ${enTete(tireListe, tire)}. ${pesee1.penche > 0 ? "Dans ces questions, les exigences déclarées dépassent les ressources rapportées." : ""} ${pesee2.penche > 0 ? "La lecture effort–récompense penche aussi vers les efforts déclarés." : ""}`
-        : tire === 1 ? `Ton travail est à surveiller${enTete(tireListe, tire) ? `, surtout ${enTete(tireListe, tire)}` : ""}, sans peser fort.` : "Ton travail ne pèse pas fort dans tes réponses." },
-    { n: nFatigue, k: "Ta fatigue", aller: "fatigue", t: `Ta fatigue est ${JAUGE_MOTS.fatigue[nFatigue]} : ${MOTS_RECUP[nRecup]}.${haut("F1") ? " Tu as du mal à décrocher le soir." : ""}` },
-    { n: lache, k: "Ce que ça change", aller: "signes", t: lache ? `${lache >= 2 ? "L'usure se voit" : "Des signes d'usure apparaissent"}, surtout ${enTete(lacheListe, lache)}.${coeurHauts.length ? ` Parmi les trois signes, ${coeurHauts.length > 1 ? "ressortent" : "ressort"} ${liste(coeurHauts.map((d) => NOMS[d.id].toLowerCase()))}.` : ""}${phraseDuree(dSchema.temps) ? ` ${phraseDuree(dSchema.temps)}` : ""}` : `L'usure ne se voit pas nettement sur ta relation au travail, ton corps ou ta vie.${phraseDuree(dSchema.temps) ? ` ${phraseDuree(dSchema.temps)}` : ""}` },
-    { n: null, k: "Ce qui tient", aller: "autour", t: `${forts.length ? `Tu peux t'appuyer sur ${liste(forts.slice(0, 2).map((a) => APPUIS[a.id][1].toLowerCase()))}.` : "Tes réponses ne montrent pas encore d'appui solide. C'est à reconstruire, et l'étape 7 dit où chercher."}` }
+  const congeTheme = conge && conge !== "pas de difficulté" && T3N[conge] !== undefined ? { n: T3N[conge], mot: conge } : { n: null, mot: conge === "pas de difficulté" ? "pas de difficulté" : "pas constaté" };
+  const nCorpsVie = Math.max(...corps.rows.map((x) => x.n), nItem("F3"));
+  const JAUGES3 = [
+    { id: "travail", partie: "partie-travail", k: "Ton travail", n: tire, mot: JAUGE_MOTS.travail[tire], q: "Que te demande-t-il, que te rend-il ?",
+      themes: [
+        { l: "La charge", n: nD, mot: QUANT[nD], aller: "balance" },
+        { l: "L'aide que tu reçois", n: nManque, mot: ["présente", "un peu juste", "rare", "très rare"][nManque], aller: "balance" },
+        { l: "Le retour sur tes efforts", n: Math.min(nEffort, 3 - nRetour), mot: ["bon", "un peu juste", "insuffisant", "très insuffisant"][Math.min(nEffort, 3 - nRetour)], aller: "retour" },
+        { l: "L'absurde", n: nAbsurde, mot: nAbsurde === null ? "non renseigné" : NIVMOTS[nAbsurde], aller: "absurde" }
+      ],
+      phrase: tire >= 2 ? `Ton travail pèse ${JAUGE_MOTS.travail[tire]}, surtout ${enTete(tireListe, tire)}.` : tire === 1 ? `À surveiller, surtout ${enTete(tireListe, tire)}, sans peser fort.` : "Ton travail ne pèse pas fort dans tes réponses." },
+    { id: "fatigue", partie: "partie-fatigue", k: "Ta fatigue", n: nFatigue, mot: JAUGE_MOTS.fatigue[nFatigue], q: "Le repos répare-t-il encore ?",
+      themes: [
+        { l: "L'épuisement", n: nDim(sr.A), mot: niv(sr.A).mot, aller: "fatigue" },
+        { l: "Décrocher le soir", n: nItem("F1"), mot: freq("F1") === "jamais ou presque jamais" ? "sans souci" : `rumine ${freq("F1")}`, aller: "fatigue" },
+        { l: "Le sommeil", n: nItem("F2"), mot: freq("F2") === "jamais ou presque jamais" ? "sans souci" : `perturbé ${freq("F2")}`, aller: "fatigue" },
+        { l: "En congé", n: congeTheme.n, mot: congeTheme.mot, aller: "fatigue" }
+      ],
+      phrase: `${cap(MOTS_RECUP[nRecup])}${nDim(sr.A) >= 2 ? ", et l'épuisement ressort" : ""}.` },
+    { id: "impacts", partie: "partie-impacts", k: "Ce que ça change", n: lache, mot: JAUGE_MOTS.impacts[lache], q: "Qu'est-ce que l'usure change chez toi ?",
+      themes: [
+        { l: "La distance avec le travail", n: nDim(sr.B), mot: niv(sr.B).mot, aller: "signes" },
+        { l: "L'efficacité", n: nv24(relatif24(efficacite, 16)), mot: ["intacte", "un peu de doute", "en baisse", "très en baisse"][nv24(relatif24(efficacite, 16))], aller: "signes" },
+        { l: "Le sens", n: nv24(relatif24(perteSens, 8)), mot: ["présent", "à surveiller", "qui s'effrite", "perdu"][nv24(relatif24(perteSens, 8))], aller: "signes" },
+        { l: "Ton corps, ta vie hors travail", n: nCorpsVie, mot: NIVMOTS[nCorpsVie], aller: "signes" }
+      ],
+      phrase: lache ? `${lache >= 2 ? "L'usure se voit" : "Des signes apparaissent"}, surtout ${enTete(lacheListe, lache)}.` : "L'usure ne se voit pas nettement sur ta relation au travail, ton corps ou ta vie." }
   ];
+  const feuTheme = (t, avecLien = true) => `<li style="--c:${t.n === null ? "#c9c2b3" : COUL[t.n]}">${avecLien ? `<button type="button" data-aller="${t.aller}">` : "<span>"}<i aria-hidden="true"></i><span class="l">${esc(t.l)}</span><b>${esc(t.mot)}</b>${avecLien ? "</button>" : "</span>"}</li>`;
+  const carteJauge = (j) => `<section class="rp-j" style="--c:${COUL[j.n]}" aria-labelledby="rp-j-${j.id}">
+      <div class="rp-j-tete">${arcs(j.n)}<div><p class="k" id="rp-j-${j.id}">${j.k}</p><p class="t">${esc(cap(j.mot))}</p></div></div>
+      <ul class="rp-feux" aria-label="Les quatre thèmes de la jauge ${esc(j.k.toLowerCase())}">${j.themes.map((t) => feuTheme(t)).join("")}</ul>
+      <p class="rp-j-phrase">${esc(j.phrase)}</p>
+      <button type="button" class="rp-j-lien" data-aller="${j.partie}">Voir la partie →</button></section>`;
+  const tete = `<div class="rp-tete"><div class="rp-verdict v${verdict.n}"><span class="rp-feu" aria-hidden="true">${[0, 1, 2, 3].map((k) => `<i class="${k === verdict.n ? "on" : ""}"></i>`).join("")}</span><div><p class="t">${verdict.t}</p><p>${verdict.d}</p></div></div></div>`;
+  const usureN = Math.max(nFatigue, lache);
   const donc = r.hasAlert ? "Commence par le message de sécurité : il passe avant tout le reste."
     : tire >= 2 && usureN >= 2 ? "Le travail pèse et l'usure se voit. C'est le moment d'agir sur le travail, cette semaine, et d'en parler à un médecin."
       : tire >= 2 ? "Des contraintes ressortent dans tes réponses, avec moins de manifestations d'usure déclarées. Tu peux agir sur le travail sans attendre une aggravation."
         : usureN >= 2 ? "L'usure se voit plus que la charge déclarée. Regarde aussi ce que le questionnaire voit mal : la vie hors travail, la santé, l'histoire du poste. Et parles-en à un médecin."
           : tire || usureN ? "Quelques signaux à surveiller, rien d'alarmant. Choisis un seul point du plan, garde ce qui te protège, et refais le test dans deux à quatre semaines."
           : "Peu de signaux. Garde ce qui te protège, et refais le point dans quelques semaines.";
-  const histoireHTML = `<section class="rp-histoire" aria-labelledby="rp-histoire-titre"><p class="k">Ta lecture en mots</p><h3 id="rp-histoire-titre">Quatre constats à examiner ensemble</h3><p class="rp-histoire-cadre">Des réponses mises en regard, sans prétendre démontrer ce qui cause quoi.</p>
-    <ol>${histoire.map((h) => `<li style="--c:${h.n === null ? C.mid : COUL[h.n]}"><button type="button" data-aller="${h.aller}"><span class="k">${h.k}</span><span class="t">${esc(h.t.replace(/\s+/g, " ").trim())}</span></button></li>`).join("")}</ol>
-    <p class="rp-donc"><b>Donc :</b> ${esc(donc)}</p></section>`;
+  const tientPhrase = forts.length ? `Tu peux t'appuyer sur ${liste(forts.slice(0, 2).map((a) => APPUIS[a.id][1].toLowerCase()))}.` : "Tes réponses ne montrent pas encore d'appui solide : c'est à reconstruire, la partie « Ta fatigue » dit où chercher.";
+  const reperes = `<dl class="rp-reperes">${phraseDuree(dSchema.temps) ? `<div><dt>Depuis quand</dt><dd>${esc(phraseDuree(dSchema.temps))}</dd></div>` : ""}<div><dt>Ce qui te tient</dt><dd>${esc(tientPhrase)} <button type="button" class="rp-lien" data-aller="autour">Voir tes appuis</button></dd></div></dl>`;
 
-  const filChips = `<section class="rp-fil-syn" aria-labelledby="rp-fil-syn-titre"><p class="k">Le fil de ton rapport</p><h3 id="rp-fil-syn-titre">Neuf étapes, dans l'ordre de la formation</h3>
-    <ol class="rp-chips">${etapes.map((e, i) => `<li style="--c:${e.n === null || e.n === undefined ? C.mid : COUL[e.n]}"><button type="button" data-aller="${e.id}"><span class="n">${i + 1}</span><b>${esc(e.court)}</b>${e.mot ? `<span>${esc(e.mot)}</span>` : ""}</button></li>`).join("")}</ol></section>`;
-
+  // Le schéma complet de la formation : il n'ouvre plus le rapport, il le récapitule à la fin.
   const ensemble = `<figure class="rp-vue" data-lecture="tout">
       <div class="rp-vue-commandes" role="group" aria-label="Construire la lecture du schéma">
         ${[["travail", "1 · Le travail"], ["personne", "2 · Toi"], ["appuis", "3 · Tes appuis"], ["tout", "4 · Vue complète"]].map(([id, libelle]) => `<button type="button" data-vue-etape="${id}" aria-pressed="${id === "tout"}">${libelle}</button>`).join("")}
       </div>
       <p class="rp-vue-lecture" aria-live="polite">Vue complète : des réponses mises en regard, sans énergie fictive ni relation causale démontrée.</p>
-      ${schemaDouble({ d: dSchema, classe: "rp-ensemble", couches: true, jauges: false, titre: "Vue descriptive de tes réponses : le travail, toi, l'impact dans ta vie, où agir, depuis quand et à qui en parler. L'ordre des colonnes ne prouve aucune causalité." })}
-      <figcaption class="rp-legende"><b>Comment lire ce schéma :</b> à gauche, <b>le travail</b> (les deux pesées, l'absurde, les familles de risques) ; au centre, <b>toi</b> (ta fatigue, ta façon de t'investir, ton recul, tes appuis) ; à droite, <b>l'impact dans ta vie</b>. Chaque réponse n'est dessinée qu'à un seul endroit. <b>La couleur dit l'effet pour toi</b> : une aide solide est verte, une aide rare est orange. <b>L'ordre des colonnes n'est pas une preuve</b> : rien ici ne montre que le travail cause un symptôme ; c'est une piste à vérifier avec ta chronologie.</figcaption></figure>`;
+      ${schemaDouble({ d: dSchema, classe: "rp-ensemble", couches: true, jauges: true, titre: "Vue descriptive de tes réponses : le travail, toi, l'impact dans ta vie, où agir, depuis quand et à qui en parler. L'ordre des colonnes ne prouve aucune causalité." })}
+      <figcaption class="rp-legende"><b>Comment lire ce schéma :</b> en haut, les trois jauges de la première page ; dessous, colonne par colonne, ce que tu as lu dans les trois parties : <b>le travail</b> (les deux pesées, l'absurde, les familles de risques), <b>toi</b> (ta fatigue, ta façon de t'investir, ton recul, tes appuis) et <b>l'impact dans ta vie</b>. <b>La couleur dit l'effet pour toi.</b> <b>L'ordre des colonnes n'est pas une preuve</b> : rien ici ne montre que le travail cause un symptôme ; c'est une piste à vérifier avec ta chronologie.</figcaption></figure>`;
+  const recap = `<header class="rp-etape-head"><p class="rp-n">Récapitulatif</p><h2 tabindex="-1">Tout ton rapport sur un seul schéma</h2>
+      <p class="rp-intro">C'est le schéma de la formation, celui de Sam, rempli avec tes réponses. Tu as vu chaque colonne en tête de sa partie ; ici elles sont réunies. Chaque réponse n'est dessinée qu'à un seul endroit.</p></header>
+    ${ensemble}`;
 
-  const synthese = `<header class="rp-syn-head"><p class="course-eyebrow">Synthèse · l'essentiel en trois minutes</p>
-      <h2 tabindex="-1">Ce que tes réponses racontent</h2>
+  const synthese = `<header class="rp-syn-head"><p class="course-eyebrow">Page 1 · ton point en un coup d'œil</p>
+      <h2 tabindex="-1">Trois jauges, et ce qui les fait bouger</h2>
       <p>${esc(r.summary)}</p></header>
     ${securite}
     ${tete}
-    ${histoireHTML}
+    <div class="rp-j3" role="group" aria-label="Les trois jauges : ton travail, ta fatigue, ce que ça change">${JAUGES3.map(carteJauge).join("")}</div>
+    <p class="rp-j3-cadre">Chaque jauge prend le plus lourd de ses quatre thèmes. Les trois sont posées côte à côte, sans prétendre démontrer ce qui cause quoi.</p>
+    ${LEGENDE_COULEURS}
+    ${reperes}
     ${violences || exposeSansUsure ? `<section class="rp-cle" aria-label="Exposition et usure"><p><b>À ne pas laisser de côté :</b> ${esc(rpsLecture)} <button type="button" class="rp-lien" data-aller="rps">Voir les six familles de risques</button></p></section>` : ""}
     <section class="rp-syn-priorites" aria-labelledby="rp-priorites-titre">
-      <div><p class="k">Par quoi commencer</p><h3 id="rp-priorites-titre">${r.actions.length ? esc(r.actions[0].title) : "Partir d'un fait de travail récent"}</h3>
-        <p>${r.actions.length ? esc(r.actions[0].text) : "Choisis une difficulté concrète à éclaircir, avec une date."} Puis deux rituels : le vendredi soir pour fermer la semaine, le lundi matin pour l'ouvrir.</p></div>
+      <div><p class="rp-donc"><b>Donc :</b> ${esc(donc)}</p>
+        <p class="k">Par quoi commencer</p><h3 id="rp-priorites-titre">${r.actions.length ? esc(r.actions[0].title) : "Partir d'un fait de travail récent"}</h3>
+        <p>${r.actions.length ? esc(r.actions[0].text) : "Choisis une difficulté concrète à éclaircir, avec une date."}</p></div>
       <div class="rp-priorites-liens"><button type="button" class="button primary" data-aller="plan">Mon plan et mes rituels →</button>
         <button type="button" class="button secondary" data-aller="portes">À qui en parler ?</button></div>
     </section>
-    <div class="rp-syn-questions"><h3>Trois questions à emporter</h3>
-      <ul class="rp-q3">${questions.map(([k, q]) => `<li><span class="k">${esc(k)}</span>${esc(q)}</li>`).join("")}</ul></div>
-    ${filChips}
-    <section class="rp-syn-schema" aria-labelledby="rp-schema-titre">
-      <div class="rp-schema-intro"><p class="k">Vue d'ensemble</p><h3 id="rp-schema-titre">Le schéma de la formation, avec tes réponses</h3>
-        <p>Le même schéma que celui de Sam : les trois jauges ci-dessus, et sous chacune, les réponses qui les composent.</p></div>
-      ${ensemble}
-    </section>
-    <div class="rp-syn-suite"><p><b>Pour comprendre d'où vient chaque mot</b>, lis le rapport étape par étape : une question à la fois, comme dans la formation.</p>
-      <button type="button" class="button primary" data-aller="lire">Lire mon rapport étape par étape →</button></div>`;
+    <div class="rp-syn-suite"><p><b>Ensuite, une partie par jauge</b>, dans cet ordre : ton travail, ta fatigue, ce que ça change, puis agir. Chacune reprend son morceau du schéma de la formation.</p>
+      <button type="button" class="button primary" data-aller="partie-travail">Partie 1 : ton travail →</button></div>`;
 
-  // « Avant de lire » : comment lire, le sommaire, et tout ce qui relève de la méthode, regroupé ici.
-  const sommaireLigne = (id, n, titre, desc, extra = "") => `<li><button type="button" data-aller="${id}"><span class="n">${n}</span><span class="t">${titre}${extra}</span><span class="pts" aria-hidden="true"></span><span class="d">${desc}</span></button></li>`;
-  const avantLire = `<header class="rp-etape-head"><p class="rp-n">Avant de lire</p><h2 tabindex="-1">Comment lire ton rapport</h2>
-      <p class="rp-lead">Ce rapport fait le point sur toutes tes réponses au questionnaire, sur tes <b>quatre dernières semaines</b>. Il se lit comme la formation : <b>neuf étapes</b>, chacune avec une question, une réponse en mots, et ce que tu peux en faire.</p></header>
-    <div class="rp-lire-duo">
-      <section class="rp-lire-box sombre"><p class="k">Ce qu'il t'apporte</p><ul>
-        <li><b>Une vue d'ensemble</b> : ta fatigue, ce que ton travail te demande, ce qu'il te rend, et ce qui t'aide, lus ensemble.</li>
-        <li><b>Un ordre</b> : d'abord ce que tu vis, puis ce que le travail te fait porter, puis quoi faire.</li>
-        <li><b>Des mots plutôt que des chiffres</b> : ça va, à surveiller, ça use, ça use beaucoup.</li>
-        <li><b>Des outils à emporter</b> : un plan pour la semaine, deux rituels, un brouillon de demande écrite, la fiche travail.</li></ul></section>
-      <section class="rp-lire-box clair"><p class="k">Comment il est construit</p><ul>
-        <li>Chaque résultat renvoie aux réponses qui l'ont produit : tu peux tout vérifier.</li>
-        <li>Les niveaux sont fixés sur des quarts de l'échelle : des repères, pas des normes.</li>
-        <li>Les pistes sont des hypothèses, à vérifier en parlant avec quelqu'un. Jamais un diagnostic.</li>
-        <li>Rien n'est envoyé : tes réponses restent dans ton navigateur et dans les fichiers que tu enregistres.</li></ul></section>
+  // Les pages d'ouverture des trois parties : la jauge, ses quatre thèmes, sa colonne du schéma, et ce qu'on y lit.
+  const PARTIES = [
+    { ...JAUGES3[0], num: 1, col: 0, colonne: "LE TRAVAIL", etapes: ["balance", "retour", "absurde", "rps"],
+      lire: "Deux pesées (ce qu'on te demande face à ce qui t'aide, ce que tu donnes face à ce que tu reçois), l'absurde, puis les six familles de risques du travail. C'est l'exposition : ce que le travail te fait porter, que tu sois usé·e ou non." },
+    { ...JAUGES3[1], num: 2, col: 1, colonne: "TOI", etapes: ["fatigue", "autour"],
+      lire: "Ta fatigue, et surtout si le repos la répare encore : le soir, la nuit, les congés. Puis ce qui te tient (tes appuis) et ce qui se passe à côté du travail." },
+    { ...JAUGES3[2], num: 3, col: 2, colonne: "L'IMPACT DANS TA VIE", etapes: ["signes"],
+      lire: "Ce que l'usure change : ta relation au travail (la distance, l'efficacité, le sens), ton corps, ta vie hors travail. Ce sont des manifestations, pas un diagnostic." }
+  ];
+  const pagePartie = (p) => `<header class="rp-etape-head rp-partie-head"><p class="rp-n"><span>Partie ${p.num} sur 4</span><span class="rp-approche">${esc(p.colonne)}</span></p>
+      <h2 tabindex="-1">${esc(p.k)} : ${esc(p.q.charAt(0).toLowerCase() + p.q.slice(1))}</h2><p class="rp-intro">${esc(p.lire)}</p></header>
+    <div class="rp-partie">
+      <section class="rp-j rp-j-grand" style="--c:${COUL[p.n]}" aria-label="La jauge ${esc(p.k.toLowerCase())}">
+        <div class="rp-j-tete">${arcs(p.n)}<div><p class="k">${p.k}</p><p class="t">${esc(cap(p.mot))}</p></div></div>
+        <ul class="rp-feux">${p.themes.map((t) => feuTheme(t)).join("")}</ul>
+        <p class="rp-j-phrase">${esc(p.phrase)}</p>
+        <p class="rp-legende">La jauge prend le thème le plus lourd des quatre : un seul thème qui use suffit à la faire monter.</p></section>
+      <figure class="rp-col-fig">${schemaColonne({ d: dSchema, col: p.col, titre: `La colonne ${p.colonne} du schéma, avec tes réponses` })}
+        <figcaption class="rp-legende">Ta colonne « ${esc(p.colonne.toLowerCase())} » du schéma de la formation. Les pages suivantes la lisent case par case.</figcaption></figure>
     </div>
-    <section class="rp-anatomie" aria-labelledby="rp-anat-t"><h3 id="rp-anat-t" class="rp-h">Comment se lit une étape</h3>
+    <section class="rp-dans-partie"><h3 class="rp-h">Dans cette partie</h3><ol>${p.etapes.map((id) => { const e = etapes.find((x) => x.id === id); return `<li><button type="button" data-aller="${id}"><span class="t">${esc(e.q)}</span>${pastille(e.n, e.mot)}</button></li>`; }).join("")}</ol></section>`;
+
+  // « Comment lire » : court. Les quatre couleurs, une partie par jauge, ce que le rapport n'est pas. Le sommaire et la méthode restent repliés.
+  const sommaireLigne = (id, n, titre, desc, extra = "") => `<li><button type="button" data-aller="${id}"><span class="n">${n}</span><span class="t">${titre}${extra}</span><span class="pts" aria-hidden="true"></span><span class="d">${desc}</span></button></li>`;
+  const sousNum = (e) => { const [k] = PARTIE_DE[e.id]; return `${k}.${etapes.filter((x) => PARTIE_DE[x.id][0] === k).indexOf(e) + 1}`; };
+  const avantLire = `<header class="rp-etape-head"><p class="rp-n">Page 2</p><h2 tabindex="-1">Comment lire ton rapport</h2>
+      <p class="rp-lead">Ce rapport fait le point sur tes <b>quatre dernières semaines</b>. La page 1 donne les trois jauges. Ensuite, <b>une partie par jauge</b>, dans le même ordre, puis une partie pour agir.</p></header>
+    <ol class="rp-lire-parties">
+      <li><b>Ton travail</b><span>Ce qu'il te demande, ce qu'il te rend, l'absurde, les risques. On commence par lui : c'est là qu'on agit en premier.</span></li>
+      <li><b>Ta fatigue</b><span>Si le repos répare encore, et ce qui te tient.</span></li>
+      <li><b>Ce que ça change</b><span>Ta relation au travail, ton corps, ta vie hors travail.</span></li>
+      <li><b>Agir</b><span>Une action, deux rituels, à qui en parler.</span></li>
+    </ol>
+    <section class="rp-anatomie" aria-labelledby="rp-anat-t"><h3 id="rp-anat-t" class="rp-h">Chaque page se lit de la même façon</h3>
       <ol>
-        <li><span class="rp-anat-vis a" aria-hidden="true"><i></i><i></i><i class="o"></i><i></i></span><b>Le fil d'Ariane</b><span>À gauche sur ordinateur, dans le menu « Le parcours » sur mobile et dans la marge des PDF : ton avancement dans les étapes.</span></li>
-        <li><span class="rp-anat-vis q" aria-hidden="true">?</span><b>Une question</b><span>Le titre pose la question de l'étape ; la ligne violette dit ce qu'on regarde.</span></li>
-        <li><span class="rp-anat-vis b" aria-hidden="true"></span><b>En bref</b><span>La réponse en une ou deux phrases. Si tu n'as que deux minutes, lis seulement les « En bref ».</span></li>
-        <li><span class="rp-anat-vis f" aria-hidden="true"></span><b>Les fils</b><span>Un thème, son niveau, ce qui ressort, et tes réponses repliées.</span></li>
-        <li><span class="rp-anat-vis p" aria-hidden="true">+</span><b>Pour comprendre</b><span>Les études derrière l'étape, et le chapitre de la formation où on l'a vu.</span></li>
+        <li><span class="rp-anat-vis f" aria-hidden="true"></span><b>Ce que tes réponses montrent</b><span>Un feu de couleur et une ou deux phrases. Si tu es pressé·e, lis seulement ça.</span></li>
+        <li><span class="rp-anat-vis b" aria-hidden="true"></span><b>Le schéma</b><span>Le morceau du schéma de la formation qui correspond : la balance, la flûte, la boucle du repos…</span></li>
+        <li><span class="rp-anat-vis q" aria-hidden="true">?</span><b>Ce que ça veut dire</b><span>Deux ou trois lignes, sans jargon.</span></li>
+        <li><span class="rp-anat-vis a" aria-hidden="true"><i></i><i></i><i class="o"></i><i></i></span><b>Quoi faire</b><span>Une seule chose, faisable cette semaine.</span></li>
+        <li><span class="rp-anat-vis p" aria-hidden="true">+</span><b>Pour aller plus loin</b><span>Tes réponses une par une et les études : repliées, à ouvrir si tu veux vérifier.</span></li>
       </ol></section>
     ${LEGENDE_COULEURS}
-    <section class="rp-sommaire2" aria-labelledby="rp-som-t"><h3 id="rp-som-t">Sommaire</h3>
-      <ol class="rp-som-bloc">${sommaireLigne("synthese", "Synthèse", "L'essentiel, sans les détails", "l'essentiel, en deux minutes")}${sommaireLigne("lire", "Avant de lire", "Comment lire ton rapport", "ce qu'il apporte, comment il est construit")}</ol>
-      <p class="rp-som-titre">Pas à pas <span>${etapes.length} étapes</span></p>
-      <ol class="rp-som-bloc">${etapes.map((e, i) => sommaireLigne(e.id, `Étape ${i + 1}`, esc(e.q), esc(e.approche), pastille(e.n, e.mot))).join("")}</ol>
+    <p class="rp-cle"><b>Ce n'est pas un diagnostic.</b> Les couleurs sont des repères sur l'échelle des réponses, pas des normes. Les pistes sont à vérifier en parlant avec quelqu'un. Rien n'est envoyé : tes réponses restent dans ton navigateur.</p>
+    <details class="rp-pc rp-sommaire2"><summary><span class="k">Sommaire</span>Toutes les pages du rapport</summary><div>
+      <ol class="rp-som-bloc">${sommaireLigne("synthese", "Page 1", "Ton point en un coup d'œil", "trois jauges, par quoi commencer")}</ol>
+      ${PARTIES.map((p) => `<p class="rp-som-titre">Partie ${p.num} · ${esc(p.k)} ${pastille(p.n, p.mot)}</p><ol class="rp-som-bloc">${sommaireLigne(p.partie, `${p.num}`, "La jauge et sa colonne du schéma", "quatre thèmes")}${p.etapes.map((id) => { const e = etapes.find((x) => x.id === id); return sommaireLigne(id, sousNum(e), esc(e.q), esc(e.approche), pastille(e.n, e.mot)); }).join("")}</ol>`).join("")}
+      <p class="rp-som-titre">Partie 4 · Agir</p>
+      <ol class="rp-som-bloc">${etapes.filter((e) => PARTIE_DE[e.id][0] === 4).map((e) => sommaireLigne(e.id, sousNum(e), esc(e.q), esc(e.approche))).join("")}</ol>
       <p class="rp-som-titre">Ensuite</p>
-      <ol class="rp-som-bloc">${sommaireLigne("ressources", "Plus loin", "Des ressources pour aller plus loin", "Papillon, Bonheur, Traité RDR")}${sommaireLigne("travail", "Outil", "La fiche travail", "sans aucune réponse de santé")}${sommaireLigne("carnet", "Outil", "Le carnet de suivi", "deux et quatre semaines")}${sommaireLigne("annexes", "Annexes", "Méthode, réponses, sources", "tout vérifier")}</ol>
-    </section>
+      <ol class="rp-som-bloc">${sommaireLigne("recap", "Récap", "Tout ton rapport sur un seul schéma", "le schéma complet")}${sommaireLigne("ressources", "Plus loin", "Des ressources pour aller plus loin", "Papillon, Bonheur, Traité RDR")}${sommaireLigne("travail", "Outil", "La fiche travail", "sans aucune réponse de santé")}${sommaireLigne("carnet", "Outil", "Le carnet de suivi", "deux et quatre semaines")}${sommaireLigne("annexes", "Annexes", "Méthode, réponses, sources", "tout vérifier")}</ol></div>
+    </details>
     <details class="rp-pc rp-methode"><summary><span class="k">Côté méthode</span>Ce qui est mesuré, ce qui ne l'est pas, et la qualité de tes réponses</summary><div>
       <p><b>Directement déclaré :</b> les réponses A à F (0 à 4), les appuis G, les récompenses R et les éléments de contexte.</p>
       <p><b>Recalculé :</b> sommes A–F (0 à 24), indices partiels d'efficacité et de sens, effort, récompense et surengagement construits à partir de questions réutilisées, indice satirique du bullshitomètre.</p>
+      <p><b>Les jauges :</b> chacune prend le plus lourd de ses quatre thèmes. Les seuils sont des quarts de l'échelle (6, 12 et 18 sur 24) : des repères, pas des normes.</p>
       <p><b>Non mesuré :</b> une réserve d'énergie, une probabilité individuelle de burn-out, l'effet protecteur de l'humour, une relation causale entre les colonnes. Un score élevé n'est pas une urgence médicale à lui seul.</p>
       <p><b>Quatre angles, pas quatre preuves.</b> Les quatre approches relisent en partie les mêmes réponses (cinq questions sont communes aux deux pesées). Aucune ne dit, seule, ce qui cause quoi.</p>
       ${qualiteLecture}${lectureTemps}
       <p>Le détail du calcul, le tableau des six dimensions et toutes tes réponses sont en annexe.</p></div></details>
-    <div class="rp-syn-suite"><p><b>Prêt·e ?</b> Première étape : ta fatigue, et ce que le repos répare encore.</p><button type="button" class="button primary" data-aller="${etapes[0].id}">Commencer : étape 1 →</button></div>`;
+    <div class="rp-syn-suite"><p><b>Prêt·e ?</b> Partie 1 : ton travail, ce qu'il te demande et ce qu'il te rend.</p><button type="button" class="button primary" data-aller="partie-travail">Commencer : partie 1 →</button></div>`;
 
 const carnetFait = travailRessort[0]?.question || "Une situation de travail à choisir après une observation concrète";
   const carnetVécu = manifs[0]?.question || "Une difficulté de vie ou de récupération à observer, si elle existe";
@@ -1099,29 +1157,40 @@ const carnetFait = travailRessort[0]?.question || "Une situation de travail à c
     <section class="rp-apres"><h3 class="rp-h">Et après ?</h3><p>Le rapport n'est pas une fin. Voici ce que tu peux en faire :</p><ol>
       <li><b>Relis l'essentiel</b> (la synthèse et les « En bref ») et choisis <b>une seule</b> action du plan, pas douze.</li>
       <li><b>Tiens les deux rituels</b> pendant quatre semaines : vendredi soir, lundi matin, dix minutes.</li>
-      <li><b>Garde une trace</b> des faits de travail et de tes demandes, avec le brouillon de l'étape 9.</li>
+      <li><b>Garde une trace</b> des faits de travail et de tes demandes, avec le brouillon de la partie « Agir ».</li>
       <li><b>Parles-en</b> : la fiche travail pour ton manager, le rapport complet pour un médecin, si tu le souhaites.</li>
       <li><b>Refais le questionnaire</b> dans deux à quatre semaines : c'est la trajectoire qui compte.</li></ol>
       <p class="rp-urgences"><b>Toujours valable :</b> idées suicidaires, <a href="tel:3114">3114</a> (gratuit, 24 h/24). Danger immédiat : <a href="tel:15">15</a> ou <a href="tel:112">112</a>.</p></section>`;
 
-  // ───────── Pages : synthèse, avant de lire, neuf étapes, puis les outils et les annexes.
+  // ───────── Pages : la page 1, comment lire, puis une partie par jauge (une page d'ouverture, puis ses sous-parties), agir,
+  // le schéma complet en récapitulatif, et les outils.
   const N = etapes.length;
+  const pageEtape = (e) => {
+    const [k, nom] = PARTIE_DE[e.id];
+    const sens = SENS[e.id];
+    return {
+      id: e.id, court: e.court, etape: etapes.indexOf(e), partie: k, num: sousNum(e), n: e.n, tete: `PARTIE ${k} · ${nom.toUpperCase()} · ${e.q.toUpperCase()}`,
+      html: `<header class="rp-etape-head">
+        <p class="rp-n">${miniSchema(e.col)}<span>Partie ${k} · ${esc(nom)} · ${sousNum(e)}</span><span class="rp-approche">${esc(e.approche)}</span></p>
+        <h2 tabindex="-1">${esc(e.q)}</h2><p class="rp-sq">${esc(SQ[e.id] || "")}</p><p class="rp-intro">${e.intro}</p></header>
+        ${r.hasAlert ? `<p class="rp-securite-mini" role="note">Un signal de sécurité a été coché. Consulte le message de la page 1 ; le score ne détermine pas l’urgence.</p>` : ""}
+        <div class="rp-bref"><p class="k">Ce que tes réponses montrent ${pastille(e.n, e.mot)}</p><p>${e.bref}</p></div>
+        <div class="rp-corps">${e.corps}</div>
+        ${sens ? `<div class="rp-sens"><section><p class="k">Ce que ça veut dire</p><p>${esc(sens[0])}</p></section><section class="faire"><p class="k">Quoi faire</p><p>${esc(sens[1])}</p></section></div>` : ""}
+        ${FILS[e.id] ? `<section class="rp-fils"><h3 class="rp-h">Pour aller plus loin : tes réponses, thème par thème</h3><p class="rp-legende">Chaque fil regroupe quelques questions sur un même thème. La barre donne son niveau en mots ; les réponses sont repliées.</p>${FILS[e.id].join("")}</section>` : e.reponses ? repliees("Pour aller plus loin : les réponses derrière cette page", e.reponses) : ""}
+        ${e.comprendre}`
+    };
+  };
   const ARI = { fatigue: "Fatigue", signes: "Signes", balance: "Balance", retour: "Échange", absurde: "Absurde", rps: "Risques", autour: "Appuis", plan: "Plan", portes: "Portes" };
   const pages = [
-    { id: "synthese", court: "Synthèse", tete: "SYNTHÈSE", html: synthese },
-    { id: "lire", court: "Avant de lire", tete: "AVANT DE LIRE", html: avantLire },
-    ...etapes.map((e, i) => ({
-      id: e.id, court: e.court, etape: i, n: e.n, tete: `ÉTAPE ${i + 1} SUR ${N} · ${e.q.toUpperCase()}`,
-      html: `<header class="rp-etape-head">
-        <p class="rp-n">${miniSchema(e.col)}<span>Étape ${i + 1} sur ${N}</span><span class="rp-approche">${esc(e.approche)}</span></p>
-        <h2 tabindex="-1">${esc(e.q)}</h2><p class="rp-sq">${esc(SQ[e.id] || "")}</p><p class="rp-intro">${e.intro}</p></header>
-        ${i > 0 ? `<aside class="rp-pont"><p class="k">Ce qu'on garde de l'étape ${i} · ${esc(etapes[i - 1].court)}</p><p>${etapes[i - 1].garder}</p></aside>` : ""}
-        ${r.hasAlert ? `<p class="rp-securite-mini" role="note">Un signal de sécurité a été coché. Consulte le message de la synthèse ; le score ne détermine pas l’urgence.</p>` : ""}
-        <div class="rp-bref"><p class="k">En bref ${pastille(e.n, e.mot)}</p><p>${e.bref}</p></div>
-        <div class="rp-corps">${e.corps}</div>
-        ${FILS[e.id] ? `<section class="rp-fils"><h3 class="rp-h">Les fils de cette étape</h3><p class="rp-legende">Chaque fil regroupe quelques questions sur un même thème. La barre donne son niveau en mots ; les réponses sont repliées.</p>${FILS[e.id].join("")}</section>` : e.reponses ? repliees("Les réponses derrière cette étape", e.reponses) : ""}
-        ${e.comprendre}`
-    })),
+    { id: "synthese", court: "Page 1 · tes trois jauges", tete: "PAGE 1 · TON POINT EN UN COUP D'ŒIL", html: synthese },
+    { id: "lire", court: "Comment lire", tete: "COMMENT LIRE TON RAPPORT", html: avantLire },
+    ...PARTIES.flatMap((p) => [
+      { id: p.partie, court: `${p.num}. ${p.k}`, ouverture: true, partie: p.num, n: p.n, tete: `PARTIE ${p.num} · ${p.k.toUpperCase()}`, html: pagePartie(p) },
+      ...p.etapes.map((id) => pageEtape(etapes.find((e) => e.id === id)))
+    ]),
+    ...etapes.filter((e) => PARTIE_DE[e.id][0] === 4).map(pageEtape),
+    { id: "recap", court: "Le schéma complet", tete: "RÉCAPITULATIF · LE SCHÉMA COMPLET", html: recap },
     { id: "ressources", court: "Pour aller plus loin", tete: "POUR ALLER PLUS LOIN", html: plusLoin },
     { id: "travail", court: "Fiche travail", annexe: true, tete: "OUTIL · FICHE TRAVAIL", html: ficheTravail },
     { id: "carnet", court: "Carnet de suivi", annexe: true, tete: "OUTIL · CARNET DE SUIVI", html: carnet },
@@ -1138,11 +1207,11 @@ const carnetFait = travailRessort[0]?.question || "Une situation de travail à c
 
   const nav = (i) => {
     const prev = pages[i - 1], next = pages[i + 1];
-    const lib = (p) => (p.etape !== undefined ? `Étape ${p.etape + 1} · ${p.court}` : p.court);
+    const lib = (p) => (p.num ? `${p.num} · ${p.court}` : p.court);
     return `<nav class="rp-pager" aria-label="Pages du rapport">${prev ? `<button type="button" class="button secondary" data-aller="${prev.id}">← ${esc(lib(prev))}</button>` : "<span></span>"}${next ? `<button type="button" class="button primary" data-aller="${next.id}">${esc(lib(next))} →</button>` : `<a class="button primary" href="agir.html">Explorer les leviers d'action</a>`}</nav>`;
   };
   // Fil d’Ariane : piste verticale à gauche sur ordinateur, menu compact sur mobile ; marge en PDF.
-  const filItems = `<ol class="rp-fil">${pages.filter((p) => !p.annexe).map((p) => `<li data-fil="${p.id}"><button type="button" data-aller="${p.id}"><span class="num">${p.etape !== undefined ? p.etape + 1 : ""}</span><span>${esc(p.court)}</span>${p.n !== undefined && p.n !== null ? `<i style="background:${COUL[p.n]}" aria-hidden="true"></i>` : ""}</button></li>`).join("")}</ol>
+  const filItems = `<ol class="rp-fil">${pages.filter((p) => !p.annexe).map((p) => `<li data-fil="${p.id}"${p.ouverture ? ' class="ouv"' : ""}><button type="button" data-aller="${p.id}"><span class="num">${p.num || ""}</span><span>${esc(p.court)}</span>${p.n !== undefined && p.n !== null ? `<i style="background:${COUL[p.n]}" aria-hidden="true"></i>` : ""}</button></li>`).join("")}</ol>
     <p class="rp-fil-titre">Outils et annexes</p><ol class="rp-fil">${pages.filter((p) => p.annexe).map((p) => `<li data-fil="${p.id}"><button type="button" data-aller="${p.id}"><span class="num"></span><span>${esc(p.court)}</span></button></li>`).join("")}</ol>`;
 
   // Page de garde et quatrième de couverture du PDF, pleine page (modèle psytest) : invisibles à l'écran.
@@ -1150,7 +1219,7 @@ const carnetFait = travailRessort[0]?.question || "Une situation de travail à c
       <p class="rp-pill">Rapport · Bull-Out</p>
       <h1 class="rp-couv-titre">Ton rapport<br>Bull-Out<br><span>Point d'étape</span></h1>
       <p class="rp-couv-date">${esc(date)} · tes quatre dernières semaines</p>
-      <div class="rp-couv-schema">${schemaDouble({ d: dSchema, classe: "rp-ensemble rp-couv-svg", jauges: false, titre: "Le schéma de tes réponses" })}</div>
+      <div class="rp-couv-jauges">${JAUGES3.map((j) => `<div class="rp-couv-j">${arcs(j.n)}<p class="k">${j.k}</p><p class="t">${esc(cap(j.mot))}</p></div>`).join("")}</div>
       <p class="rp-couv-desc">Ce que tes réponses disent de ta fatigue, de ce que ton travail te demande et te rend, de ce qui t'aide, et par où commencer. Questions inspirées d'outils reconnus (Maslach, JD-R, Siegrist, Gollac et INRS).</p>
       <p class="rp-couv-pied"><span>bullout.ddlab.fr</span><span>Prévention burn-out sans bullshit</span><span>Version ${esc(VERSION)}</span></p>
     </section>`;
@@ -1168,7 +1237,7 @@ const carnetFait = travailRessort[0]?.question || "Une situation de travail à c
       <p class="rp-pill">Rapport · ${esc(date)}</p>
       <h1 id="rapport-titre" tabindex="-1">Ton rapport Bull-Out <span class="rp-accent">Point d'étape</span></h1>
       <p class="rp-slogan">Prévention burn-out sans bullshit</p>
-      <p id="rapport-date">Établi le ${date}, sur tes quatre dernières semaines. Une synthèse de tes réponses, puis neuf étapes dans l'ordre de la formation, et des ressources pour aller plus loin.</p>
+      <p id="rapport-date">Établi le ${date}, sur tes quatre dernières semaines. Trois jauges en page 1, puis une partie par jauge (ton travail, ta fatigue, ce que ça change), et une partie pour agir.</p>
       <div class="parcours-tools rp-outils">
         <button class="button anis" type="button" id="imprimer">Enregistrer en PDF</button>
         <button class="button secondary" type="button" id="copy-results">Copier le résumé personnel</button>
@@ -1177,9 +1246,9 @@ const carnetFait = travailRessort[0]?.question || "Une situation de travail à c
       </div>
       <details class="rp-pdf-options"><summary>Ce que contient le PDF : <span class="rp-pdf-choix">complet</span></summary>
         <fieldset class="rp-pdf"><legend class="sr-only">Ce que contient le PDF</legend>
-          <label><input type="radio" name="rp-pdf" value="complet" checked> <b>Complet</b> : synthèse, neuf étapes, ressources, outils et annexes</label>
-          <label><input type="radio" name="rp-pdf" value="synthese"> <b>Synthèse seule</b> : résultats principaux, questions et première action</label>
-          <label><input type="radio" name="rp-pdf" value="court"> <b>Essentiel</b> : synthèse, plan et interlocuteurs</label>
+          <label><input type="radio" name="rp-pdf" value="complet" checked> <b>Complet</b> : page 1, les quatre parties, le schéma complet, outils et annexes</label>
+          <label><input type="radio" name="rp-pdf" value="synthese"> <b>Page 1 seule</b> : les trois jauges et la première action</label>
+          <label><input type="radio" name="rp-pdf" value="court"> <b>Essentiel</b> : page 1 et la partie Agir (plan, interlocuteurs)</label>
           <label><input type="radio" name="rp-pdf" value="travail"> <b>Fiche travail</b> : contraintes et demandes, sans réponses médicales</label>
           <label><input type="checkbox" name="rp-reponses"> Inclure mes réponses détaillées (rapport complet uniquement)</label>
         </fieldset></details>
@@ -1266,9 +1335,11 @@ function enTetesPDF() {
     mode === "court" && ["synthese", "plan", "portes"].includes(p.dataset.page) ||
     mode === "travail" && p.dataset.page === "travail");
   // Étiquettes courtes : le rail de marge n'a que 25 cm pour treize repères, elles ne doivent jamais être coupées.
-  const RAIL = { fatigue: "Fatigue", signes: "Signes", balance: "Balance", retour: "Retour", absurde: "Absurde", rps: "Risques", autour: "Appuis", plan: "Plan", portes: "En parler" };
-  const titreRail = (p) => ({ synthese: "Synthèse", lire: "Lire", ressources: "Ressources", travail: "Outils", carnet: "Outils", annexes: "Annexes" }[p.dataset.page] ||
-    `${pages.indexOf(p) - 1}. ${RAIL[p.dataset.page] || p.getAttribute("aria-label")}`);
+  // Une étiquette par partie : le rail suit les trois jauges, puis agir.
+  const RAIL = { "partie-travail": "1. Travail", balance: "1. Travail", retour: "1. Travail", absurde: "1. Travail", rps: "1. Travail",
+    "partie-fatigue": "2. Fatigue", fatigue: "2. Fatigue", autour: "2. Fatigue", "partie-impacts": "3. Impacts", signes: "3. Impacts", plan: "4. Agir", portes: "4. Agir",
+    synthese: "Page 1", lire: "Lire", recap: "Schéma", ressources: "Ressources", travail: "Outils", carnet: "Outils", annexes: "Annexes" };
+  const titreRail = (p) => RAIL[p.dataset.page] || p.getAttribute("aria-label");
   const titres = [...new Set(retenues.map(titreRail))];
   let css = `@page { @top-right { content: ${cssStr(`Rapport du ${date}`)}; } }\n`;
   pages.forEach((p) => {
@@ -1287,7 +1358,7 @@ function optionsPDF() {
   racine.classList.toggle("pdf-travail", mode === "travail");
   racine.classList.toggle("pdf-sans-reponses", !racine.querySelector('[name="rp-reponses"]')?.checked);
   const choix = racine.querySelector(".rp-pdf-choix");
-  if (choix) choix.textContent = { complet: "complet", synthese: "synthèse seule", court: "essentiel", travail: "fiche travail" }[mode];
+  if (choix) choix.textContent = { complet: "complet", synthese: "page 1 seule", court: "essentiel", travail: "fiche travail" }[mode];
 }
 
 document.addEventListener("bullout:rapport", (event) => {

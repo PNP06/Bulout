@@ -169,7 +169,7 @@ try {
       if(!synthesis || root.dataset.ready!=="true")throw new Error(c.id+": rapport non rendu");
       document.querySelector("#questionnaire").hidden=true;
       root.hidden=false;
-      const qtexte=synthesis.querySelector(".rp-syn-questions")?.textContent || "";
+      const qtexte=root.querySelector('[data-page="plan"] .rp-syn-questions')?.textContent || "";
       const securite=synthesis.querySelector(".rp-securite")?.textContent || "";
       const pages=[...root.querySelectorAll(".rp-page")];
       return {
@@ -189,7 +189,7 @@ try {
     },scenario);
     if(resultat.hasAlert!==(scenario.alertes.length>0))throw new Error(scenario.id+": alerte incohérente");
     if(resultat.skipBS!==scenario.skipBS)throw new Error(scenario.id+": choix de passer le bullshitomètre non respecté");
-    if(resultat.pages!==15)throw new Error(scenario.id+": pages HTML manquantes ("+resultat.pages+")");
+    if(resultat.pages!==19)throw new Error(scenario.id+": pages HTML manquantes ("+resultat.pages+")");
     if(!resultat.rail||!resultat.menuMobile||resultat.bandeauHorizontal)
       throw new Error(scenario.id+": navigation latérale ou mobile régressée");
     if(resultat.alerteSecurite!==resultat.hasAlert)
