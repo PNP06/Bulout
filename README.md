@@ -34,6 +34,8 @@ Développé avec deux psys, et en discussion avec un juge aux prud'hommes. Ce n'
 ```sh
 node --test tests/mesures-rapport.test.cjs        # calculs, rapport, formation : sans navigateur
 node --test tests/robustesse-moteur.test.cjs      # 3 × 600 profils (extrêmes, sauts, alertes) dans le vrai moteur et le vrai rapport
+node --test tests/memoire.test.cjs                # sauvegarde de la progression dans le navigateur (memoire.js)
+node tests/memoire-navigateur.mjs                 # même chose dans le vrai parcours, avec Chromium (Playwright)
 npm i --no-save --no-package-lock playwright && node tests/generer-pdf-exemple.mjs   # PDF fictifs
 node tests/generer-dossier-pdf.mjs                # régénère bull-out-dossier.pdf (échoue si une feuille déborde)
 ```

@@ -29,6 +29,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends poppler-utils
           pdftotext -v
+      - name: Sauvegarde de la progression dans le navigateur (parcours réel)
+        run: node tests/memoire-navigateur.mjs
       - name: Exécuter 5 profils fictifs et contrôler 9 PDF imprimés
         run: node tests/generer-pdf-exemple.mjs
       - name: Publier les PDF, la capture et les données de contrôle

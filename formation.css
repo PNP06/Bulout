@@ -419,3 +419,20 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
 .fo-complet[open] { padding-bottom: 18px; }
 .fo-complet[open] > * + * { margin-top: 16px; }
 @media print { .fo-complet { display: block; } .fo-synth[hidden] { display: grid !important; } }
+
+/* Sauvegarde automatique dans le navigateur (memoire.js) */
+.memoire-ctrl { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+.memoire-auto { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; line-height: 1.35; }
+.memoire-auto input { margin: 2px 0 0; accent-color: var(--sapin); width: 16px; height: 16px; flex: none; }
+.memoire-effacer { justify-self: start; background: none; border: 0; padding: 4px 0; color: var(--hot-ink, #9a3d1c); font: 600 13px/1.3 var(--font, inherit); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 24px; }
+.memoire-effacer:focus-visible, .memoire-auto:focus-within { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 4px; }
+.memoire-off { margin: 0; }
+.fo-pause .memoire-ctrl { flex-basis: 100%; grid-auto-flow: column; justify-content: start; gap: 6px 18px; }
+#questionnaire .memoire-ctrl { margin-top: 10px; grid-auto-flow: column; justify-content: start; gap: 6px 18px; font-size: 14px; }
+@media (max-width: 640px) { .fo-pause .memoire-ctrl, #questionnaire .memoire-ctrl { grid-auto-flow: row; } }
+.memoire-retour { background: var(--creme, #f6f1e4); border-bottom: 1px solid var(--line-soft); }
+.memoire-retour-in { max-width: 1120px; margin: 0 auto; padding: 16px; display: grid; gap: 10px; }
+.memoire-retour p { margin: 0; color: var(--fg); }
+.memoire-retour-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.memoire-retour .memoire-retour-note { font-size: 13.5px; color: var(--muted); }
+@media print { .memoire-retour, .memoire-ctrl { display: none !important; } }

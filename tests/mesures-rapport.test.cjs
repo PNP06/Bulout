@@ -211,10 +211,14 @@ test("une difficulté de fonctionnement seule ne suggère pas automatiquement le
   assert.equal(pourIdeesSuicidaires.some((r) => r.key === "emergency"), true);
 });
 
-test("les réponses aux questions d'alerte restent exclues du fichier de progression", () => {
+test("les réponses aux questions d'alerte restent exclues du fichier de progression et de la sauvegarde du navigateur", () => {
   const src = read("parcours.js");
   assert.match(src, /filter\(r => !r\.name\.startsWith\("alert"\)\)/);
-  assert.match(src, /const progression = \{ format, versionFormation: VERSION_FORMATION, versionQuestions: "2026-11-rps-v1", versionBullshitometre: "2026-11-bs-v3", versionReactionHumour: "2026-11-hr-v2", versionReactionAbsurde: "2026-11-ra-v1", chapitres: \[\.\.\.acquis\], bonnes, dateDiplome, ouvert, reponses \}/);
+  // Fichier et sauvegarde du navigateur partagent le même instantané, filtré deux fois (controles() puis sansAlertes).
+  assert.match(src, /const reponses = ouvert \? sansAlertes\(Object\.fromEntries\(controles\(\)/);
+  assert.match(src, /return \{ format, versionFormation: VERSION_FORMATION, versionQuestions: "2026-11-rps-v1", versionBullshitometre: "2026-11-bs-v3", versionReactionHumour: "2026-11-hr-v2", versionReactionAbsurde: "2026-11-ra-v1", chapitres: \[\.\.\.acquis\], bonnes, dateDiplome, ouvert, reponses \}/);
+  assert.match(src, /function enregistrer\(btn\) \{\n  const progression = instantane\(\);/);
+  assert.match(src, /ecrireMemoire\(stockage, instantane\(\), ou\)/);
 });
 
 test("l'exemple d'accueil ne simule plus de pourcentage d'énergie", () => {
