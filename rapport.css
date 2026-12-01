@@ -1004,6 +1004,8 @@ button.rp-cadran:focus-visible { outline: 3px solid var(--orange); outline-offse
 }
 @media print {
   /* Page 1 tient sur une page, même avec le bandeau de sécurité. */
+  /* L'en-tête courant dit déjà « Page 1 · ton point en un coup d'œil » : pas de doublon. */
+  .rp-page[data-page="synthese"] .rp-syn-head .course-eyebrow { display: none; }
   .rp-page[data-page="synthese"] .rp-syn-head h2 { font-size: 19pt; margin: 0; }
   .rp-page[data-page="synthese"] .rp-syn-head p { font-size: 8.5pt; line-height: 1.35; }
   .rp-page[data-page="synthese"] .rp-securite { padding: 6pt 9pt; font-size: 8.5pt; }

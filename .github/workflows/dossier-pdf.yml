@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - chatgpt/dossier-stagiaire-pratique-v2
     paths:
       - dossier.html
       - dossier.css

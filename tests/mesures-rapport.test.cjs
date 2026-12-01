@@ -1222,3 +1222,14 @@ test("parcours court : chaque chapitre a trois situations, trois idées, une que
   assert.match(js, /data-sit-suite/);
   assert.match(js, /id="s-retenir-ch" class="fo-synth"/);
 });
+
+test("livraison 2026-12 : avec une alerte, la page 1 ne répète pas le feu sous le message de sécurité", () => {
+  const html = pageDuRapport(composer(fixture(1, [true, false, false])), "synthese");
+  assert.match(html, /class="rp-securite"/);
+  assert.doesNotMatch(html, /class="rp-verdict/);
+  assert.match(pageDuRapport(composer(fixture(1)), "synthese"), /class="rp-verdict/);
+});
+
+test("livraison 2026-12 : on parle « du salaire », pas « de le salaire »", () => {
+  assert.doesNotMatch(read("rapport.js"), /parler de \$\{liste\(manqueRetour\)\}/);
+});

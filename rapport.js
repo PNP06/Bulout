@@ -385,7 +385,10 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
   const T3N = { "nettement mieux": 0, "un peu mieux": 1, "peu de changement": 2, "plus difficile": 3 };
   const court = (id, table) => { const t = repere(id)?.answer; if (!t || /pas de difficulté/.test(t)) return t ? "pas de difficulté" : ""; return table ? table[t] || t.toLowerCase() : t.replace(/^Depuis /, "").replace(/^Je ne sais pas exactement$/, "ne sait pas"); };
   const conge = court("T3", T3MOTS);
-  const nFatigue = nv24(Math.round((sr.A.score + relatif24(recupScore, 8)) / 2));
+  // Comme les deux autres jauges, ta fatigue prend le plus lourd de ses quatre thèmes : l'épuisement (A), décrocher (F1),
+  // le sommeil (F2) et le congé (T3). « Pas constaté » ou « pas de difficulté » au congé ne compte pas.
+  const congeTheme = conge && conge !== "pas de difficulté" && T3N[conge] !== undefined ? { n: T3N[conge], mot: conge } : { n: null, mot: conge === "pas de difficulté" ? "pas de difficulté" : "pas constaté" };
+  const nFatigue = Math.max(nv24(sr.A.score), nItem("F1"), nItem("F2"), congeTheme.n ?? 0);
   // Les pesées : chaque question n'y figure qu'une fois. Exigences D1–D6 ; aides E1–E4 ; « tu donnes » = la charge vue comme
   // un échange (D1, D4, D6, déjà dans la première pesée) ; « tu reçois » = E5, E6, R1–R3.
   const manqueAide = ["E1", "E2", "E3", "E4"].reduce((n, id) => n + item(id).riskScore, 0); // 0–16
@@ -825,7 +828,7 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
     balance: [pesee1.penche > 0 ? "Les demandes dépassent ce qui t'aide à y répondre. Ce n'est pas une question de volonté : quand l'aide manque, la même charge use davantage." : pesee1.penche < 0 ? "L'aide suit ce qu'on te demande. C'est une protection : elle permet de tenir une charge forte sans s'user." : "Demandes et aides se compensent à peu près. Une aide qui disparaît ferait vite pencher la balance.",
       manqueRessource.riskScore >= 3 ? `Retrouver une aide : ${RESSOURCES[manqueRessource.id][0].toLowerCase()}. La question à poser : « ${Q_RESSOURCE[manqueRessource.id]} »` : nD >= 2 ? "Liste ce qui t'est demandé cette semaine, et demande ce qu'on retire, reporte ou simplifie." : "Garde ce qui t'aide aujourd'hui : c'est ce qui rend la charge tenable."],
     retour: [`${pesee2.penche > 0 ? "Tu donnes plus que tu ne reçois en estime, en équité, en salaire ou en perspectives. Quand ce déséquilibre dure, il use." : "L'échange tient : ce que tu donnes trouve un retour."}${surEngage !== null && surEngage >= 13 ? " Avoir du mal à refuser ou à décrocher entretient le déséquilibre." : ""}`,
-      manqueRetour.length ? `Prépare des faits pour parler de ${liste(manqueRetour)} : ce que tu as fait, depuis quand, avec quel résultat.` : surEngage !== null && surEngage >= 13 ? "Choisis une demande à refuser ou à reporter cette semaine, et observe ce qui se passe." : "Note ce qui a été reconnu ces dernières semaines : c'est ce qui entretient l'échange."],
+      manqueRetour.length ? `Prépare des faits pour parler ${liste(manqueRetour.map((m) => m.replace(/^le /, "du ").replace(/^les /, "des ").replace(/^la /, "de la ")))} : ce que tu as fait, depuis quand, avec quel résultat.` : surEngage !== null && surEngage >= 13 ? "Choisis une demande à refuser ou à reporter cette semaine, et observe ce qui se passe." : "Note ce qui a été reconnu ces dernières semaines : c'est ce qui entretient l'échange."],
     absurde: [nAbsurde === null ? "Tu n'as pas répondu au bullshitomètre : cette case reste vide, sans conséquence sur le reste." : nAbsurde >= 2 ? "Une partie de ton travail te paraît inutile ou empêchée. Faire des choses qui ne servent à rien use autant que la surcharge : l'effort perd son sens." : "L'absurde reste limité dans ton travail. Le recul et l'humour aident, tant qu'ils ne cachent pas une vraie question.",
       nAbsurde !== null && nAbsurde >= 2 ? "Choisis une tâche qui te paraît inutile et demande à quoi elle sert, pour qui, et ce qui se passerait sans elle." : "Si une tâche te paraît inutile, pose simplement la question de son utilité."],
     rps: [famillesAllumees.length ? "Ces familles décrivent le travail, pas toi : on peut y être exposé·e sans être usé·e. Plusieurs familles en même temps, et qui durent, comptent davantage." : "Rien ne ressort nettement. Une ou deux questions par thème ne voient pas tout : une situation rare mais grave compte quand même.",
@@ -909,7 +912,6 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
     const ang = Math.PI * (1 - (n + 0.5) / 4);
     return `<svg viewBox="0 0 120 66" aria-hidden="true">${[0, 1, 2, 3].map(arc).join("")}<line x1="${cx}" y1="${cy}" x2="${(cx + r * 0.74 * Math.cos(ang)).toFixed(1)}" y2="${(cy - r * 0.74 * Math.sin(ang)).toFixed(1)}" stroke="${C.sapin}" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="${C.sapin}"/></svg>`;
   };
-  const congeTheme = conge && conge !== "pas de difficulté" && T3N[conge] !== undefined ? { n: T3N[conge], mot: conge } : { n: null, mot: conge === "pas de difficulté" ? "pas de difficulté" : "pas constaté" };
   const nCorpsVie = Math.max(...corps.rows.map((x) => x.n), nItem("F3"));
   const JAUGES3 = [
     { id: "travail", partie: "partie-travail", k: "Ton travail", n: tire, mot: JAUGE_MOTS.travail[tire], q: "Que te demande-t-il, que te rend-il ?",
@@ -970,7 +972,7 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
       <h2 tabindex="-1">Trois jauges, et ce qui les fait bouger</h2>
       <p>${esc(r.summary)}</p></header>
     ${securite}
-    ${tete}
+    ${r.hasAlert ? "" : tete}
     <div class="rp-j3" role="group" aria-label="Les trois jauges : ton travail, ta fatigue, ce que ça change">${JAUGES3.map(carteJauge).join("")}</div>
     <p class="rp-j3-cadre">Chaque jauge prend le plus lourd de ses quatre thèmes. Les trois sont posées côte à côte, sans prétendre démontrer ce qui cause quoi.</p>
     ${LEGENDE_COULEURS}

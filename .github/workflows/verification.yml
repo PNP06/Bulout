@@ -2,7 +2,7 @@ name: Vérifications Bull-Out
 
 on:
   push:
-    branches: [main, refonte-mesures-rapport-2026-11-20]
+    branches: [main]
   pull_request:
 
 jobs:
@@ -23,4 +23,4 @@ jobs:
           node --input-type=module --check < parcours.js
           node --input-type=module --check < formation-contenu.js
       - name: Exécuter les scénarios de régression
-        run: node --test tests/mesures-rapport.test.cjs
+        run: node --test tests/mesures-rapport.test.cjs tests/robustesse-moteur.test.cjs
