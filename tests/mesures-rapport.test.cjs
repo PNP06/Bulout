@@ -1157,7 +1157,18 @@ test("la synthèse sépare observations et attribution causale non démontrée",
   assert.match(synthese, /Quatre constats à examiner ensemble/);
   assert.match(synthese, /sans prétendre démontrer ce qui cause quoi/);
   assert.doesNotMatch(synthese, /c'est fréquent quand l'usure s'installe/);
-  assert.match(synthese, /Quel fait concret accompagne/);
+  assert.match(synthese, /quel fait précis montre/);
+});
+
+test("audit 2026-12 : la synthèse ne dit jamais « depuis pas de difficulté » et reste cohérente quand tout est à surveiller", () => {
+  const synthese = pageDuRapport(composer(fixture(2)), "synthese");
+  assert.doesNotMatch(synthese, /depuis pas de difficulté/i);
+  assert.doesNotMatch(synthese, /La personne décrit/);
+  // Des cadrans « à surveiller » ne peuvent pas conclure « peu de signaux ».
+  assert.doesNotMatch(synthese, /Peu de signaux/);
+  const js = read("rapport.js");
+  assert.match(js, /function phraseDuree\(/);
+  assert.match(js, /d === "pas de difficulté"\) return ""/);
 });
 
 test("le fil d’Ariane reste latéral sur ordinateur, compact sur mobile et vertical dans les marges PDF", () => {

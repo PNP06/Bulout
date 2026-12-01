@@ -248,8 +248,8 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
   };
   const discussionRisquee = ctxOui.some((a) => a.id === "harassment" || a.id === "fearToSpeak");
   const questions = [
-    ["Pour toi", top ? `Quel fait concret accompagne « ${top.humanLabel} » et comment vérifier son évolution ?` : "Qu'est-ce qui me protège aujourd'hui, et comment le garder ?"],
-    ["Pour ton médecin ou le médecin du travail", sr.F.score >= 13 || sr.A.score >= 13 ? "Mes réponses signalent des difficultés : quelles causes et quels aménagements faudrait-il examiner ?" : "Qu'est-ce qui pourrait être aménagé pour que mon travail reste soutenable ?"],
+    ["Pour toi", top ? `Cette semaine, quel fait précis montre « ${top.humanLabel} » ? Je le note, pour voir s'il bouge.` : "Qu'est-ce qui me protège aujourd'hui, et comment le garder ?"],
+    ["Pour ton médecin ou le médecin du travail", sr.F.score >= 13 || sr.A.score >= 13 ? "Je m'use en ce moment : qu'est-ce qui, dans ma santé ou ma vie, peut aussi jouer, et quel aménagement est possible au travail ?" : "Qu'est-ce qui pourrait être aménagé pour que mon travail reste soutenable ?"],
     [discussionRisquee ? "Pour un interlocuteur sûr" : "Pour ton manager", discussionRisquee ? "À qui puis-je décrire les faits et demander conseil sans devoir passer par mon manager ?" : sr.D.score >= 13 ? "Qu’est-ce qu’on retire, reporte ou simplifie cette semaine ?" : manqueRessource.riskScore >= 3 ? Q_RESSOURCE[manqueRessource.id] : "Quelle est la priorité de la semaine, et qu’est-ce qui peut attendre ?"]
   ];
 
@@ -766,7 +766,7 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
       q: "Sur quoi peux-tu t'appuyer, et depuis quand cela dure-t-il ?",
       intro: "Ces réponses n'entrent dans aucun score. Elles changent la lecture : un appui aide à agir, une vie perso lourde s'ajoute au travail sans l'effacer, une durée longue appelle à ne plus attendre.",
       n: null, mot: "",
-      bref: `${lectureAppuis}${dSchema.temps.duree ? ` Ça dure depuis ${esc(dSchema.temps.duree)}${dSchema.temps.evolution ? `, ${esc(dSchema.temps.evolution)}` : ""}.` : ""}`,
+      bref: `${lectureAppuis}${phraseDuree(dSchema.temps) ? ` ${esc(phraseDuree(dSchema.temps))}` : ""}`,
       corps: `${[dSchema.temps.duree, dSchema.temps.evolution, dSchema.temps.conge].some(Boolean) ? `<dl class="rp-depuis">${[["Depuis", dSchema.temps.duree], ["Évolution", dSchema.temps.evolution], ["En congé", dSchema.temps.conge]].filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
         ${pageAppuis.corps}
         <h4 class="rp-h">Ce qui se passe autour</h4>
@@ -871,12 +871,12 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
   const usureMax = Math.max(...usure.map((d) => niv(d).n));
   const hautes = usure.filter((d) => d.score >= 13);
   const tresHaute = usure.find((d) => d.score >= 19);
-  const COURTS = { A: "l'épuisement", B: "la distance au travail", C: "l'efficacité ou le sens", F: "la récupération" };
+  const COURTS = { A: "l'épuisement", B: "la distance prise avec le travail", C: "la perte d'efficacité ou de sens", F: "le mal à récupérer" };
   const nomsUsure = (ds) => liste(ds.map((d) => COURTS[d.id]));
   const verdict = r.hasAlert ? { n: 3, t: "Un signal de sécurité est déclaré", d: "L’orientation dépend de la réponse concernée : consulte le message de sécurité ci-dessus, sans interpréter le score total." }
-    : hautes.length >= 2 || tresHaute ? { n: 2, t: "Plusieurs manifestations ressortent", d: `${tresHaute && hautes.length < 2 ? `Un signe d'usure est très élevé (${nomsUsure([tresHaute])})` : `Plusieurs signes d'usure sont élevés en même temps (${nomsUsure(hautes)})`}. Ce n'est pas un diagnostic, mais une raison d'agir dans les prochains jours et d'en parler à un médecin.` }
+    : hautes.length >= 2 || tresHaute ? { n: 2, t: "Plusieurs manifestations ressortent", d: `${tresHaute && hautes.length < 2 ? `Un signe d'usure est très élevé (${nomsUsure([tresHaute])})` : `Plusieurs signes d'usure sont élevés en même temps : ${nomsUsure(hautes)}`}. Ce n'est pas un diagnostic, mais une raison d'agir dans les prochains jours et d'en parler à un médecin.` }
       : hautes.length === 1 ? { n: 1, t: "Un signe ressort nettement", d: `${cap(nomsUsure(hautes))} ressort ; les autres tiennent encore. C'est le bon moment pour agir, avant que l'usure s'installe.` }
-      : usureMax === 1 || sr.D.score >= 13 || sr.E.score >= 13 ? { n: 1, t: "Des éléments méritent attention", d: "Des manifestations ou contraintes ressortent sur certaines questions, sans qu’un niveau clinique soit déterminé." }
+      : usureMax === 1 || sr.D.score >= 13 || sr.E.score >= 13 ? { n: 1, t: "Des éléments méritent attention", d: "Certaines réponses demandent de l’attention, sans être alarmantes. Les étapes montrent lesquelles et quoi en faire." }
         : { n: 0, t: "Peu de difficultés déclarées", d: "Ce questionnaire ne fait pas ressortir de difficultés fréquentes dans les domaines explorés. Il ne remplace pas une appréciation médicale ou professionnelle." };
   // Les trois cadrans = les trois jauges du schéma : ton travail, ta fatigue, les impacts. Chacun ouvre son étape.
   const cadran = (titre, n, mot, detail, aller) => {
@@ -900,13 +900,14 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
     { n: tire, k: "Ton travail", aller: etapeTravail, t: tire >= 2 ? `Ton travail pèse ${JAUGE_MOTS.travail[tire] === "très lourd" ? "très lourd" : "lourd"}, surtout ${enTete(tireListe, tire)}. ${pesee1.penche > 0 ? "Dans ces questions, les exigences déclarées dépassent les ressources rapportées." : ""} ${pesee2.penche > 0 ? "La lecture effort–récompense penche aussi vers les efforts déclarés." : ""}`
         : tire === 1 ? `Ton travail est à surveiller${enTete(tireListe, tire) ? `, surtout ${enTete(tireListe, tire)}` : ""}, sans peser fort.` : "Ton travail ne pèse pas fort dans tes réponses." },
     { n: nFatigue, k: "Ta fatigue", aller: "fatigue", t: `Ta fatigue est ${JAUGE_MOTS.fatigue[nFatigue]} : ${MOTS_RECUP[nRecup]}.${haut("F1") ? " Tu as du mal à décrocher le soir." : ""}` },
-    { n: lache, k: "Ce que ça change", aller: "signes", t: lache ? `L'usure se voit, surtout ${enTete(lacheListe, lache)}.${coeurHauts.length ? ` Parmi les trois signes, ${coeurHauts.length > 1 ? "ressortent" : "ressort"} ${liste(coeurHauts.map((d) => NOMS[d.id].toLowerCase()))}.` : ""}` : "L'usure ne se voit pas nettement sur ta relation au travail, ton corps ou ta vie." },
-    { n: null, k: "Ce qui tient", aller: "autour", t: `${forts.length ? `Tu peux t'appuyer sur ${liste(forts.slice(0, 2).map((a) => APPUIS[a.id][1].toLowerCase()))}.` : "Les questions proposées ne font pas ressortir d'appui solide ; d'autres appuis restent possibles."}${dSchema.temps.duree ? ` Cela dure depuis ${dSchema.temps.duree}${dSchema.temps.evolution ? `, ${dSchema.temps.evolution}` : ""}.` : ""}` }
+    { n: lache, k: "Ce que ça change", aller: "signes", t: lache ? `${lache >= 2 ? "L'usure se voit" : "Des signes d'usure apparaissent"}, surtout ${enTete(lacheListe, lache)}.${coeurHauts.length ? ` Parmi les trois signes, ${coeurHauts.length > 1 ? "ressortent" : "ressort"} ${liste(coeurHauts.map((d) => NOMS[d.id].toLowerCase()))}.` : ""}${phraseDuree(dSchema.temps) ? ` ${phraseDuree(dSchema.temps)}` : ""}` : `L'usure ne se voit pas nettement sur ta relation au travail, ton corps ou ta vie.${phraseDuree(dSchema.temps) ? ` ${phraseDuree(dSchema.temps)}` : ""}` },
+    { n: null, k: "Ce qui tient", aller: "autour", t: `${forts.length ? `Tu peux t'appuyer sur ${liste(forts.slice(0, 2).map((a) => APPUIS[a.id][1].toLowerCase()))}.` : "Tes réponses ne montrent pas encore d'appui solide. C'est à reconstruire, et l'étape 7 dit où chercher."}` }
   ];
   const donc = r.hasAlert ? "Commence par le message de sécurité : il passe avant tout le reste."
     : tire >= 2 && usureN >= 2 ? "Le travail pèse et l'usure se voit. C'est le moment d'agir sur le travail, cette semaine, et d'en parler à un médecin."
       : tire >= 2 ? "Des contraintes ressortent dans tes réponses, avec moins de manifestations d'usure déclarées. Tu peux agir sur le travail sans attendre une aggravation."
         : usureN >= 2 ? "L'usure se voit plus que la charge déclarée. Regarde aussi ce que le questionnaire voit mal : la vie hors travail, la santé, l'histoire du poste. Et parles-en à un médecin."
+          : tire || usureN ? "Quelques signaux à surveiller, rien d'alarmant. Choisis un seul point du plan, garde ce qui te protège, et refais le test dans deux à quatre semaines."
           : "Peu de signaux. Garde ce qui te protège, et refais le point dans quelques semaines.";
   const histoireHTML = `<section class="rp-histoire" aria-labelledby="rp-histoire-titre"><p class="k">Ta lecture en mots</p><h3 id="rp-histoire-titre">Quatre constats à examiner ensemble</h3><p class="rp-histoire-cadre">Des réponses mises en regard, sans prétendre démontrer ce qui cause quoi.</p>
     <ol>${histoire.map((h) => `<li style="--c:${h.n === null ? C.mid : COUL[h.n]}"><button type="button" data-aller="${h.aller}"><span class="k">${h.k}</span><span class="t">${esc(h.t.replace(/\s+/g, " ").trim())}</span></button></li>`).join("")}</ol>
@@ -950,7 +951,7 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
   // « Avant de lire » : comment lire, le sommaire, et tout ce qui relève de la méthode, regroupé ici.
   const sommaireLigne = (id, n, titre, desc, extra = "") => `<li><button type="button" data-aller="${id}"><span class="n">${n}</span><span class="t">${titre}${extra}</span><span class="pts" aria-hidden="true"></span><span class="d">${desc}</span></button></li>`;
   const avantLire = `<header class="rp-etape-head"><p class="rp-n">Avant de lire</p><h2 tabindex="-1">Comment lire ton rapport</h2>
-      <p class="rp-lead">Ce rapport fait le point sur tes réponses à ${r.answers.length + (r.exchangeAnswers || []).length + g.length + rpsAnswers.length + temps.length + (bs.skipped ? 0 : bs.answers.length)} questions, sur tes <b>quatre dernières semaines</b>. Il se lit comme la formation : <b>neuf étapes</b>, chacune avec une question, une réponse en mots, et ce que tu peux en faire.</p></header>
+      <p class="rp-lead">Ce rapport fait le point sur toutes tes réponses au questionnaire, sur tes <b>quatre dernières semaines</b>. Il se lit comme la formation : <b>neuf étapes</b>, chacune avec une question, une réponse en mots, et ce que tu peux en faire.</p></header>
     <div class="rp-lire-duo">
       <section class="rp-lire-box sombre"><p class="k">Ce qu'il t'apporte</p><ul>
         <li><b>Une vue d'ensemble</b> : ta fatigue, ce que ton travail te demande, ce qu'il te rend, et ce qui t'aide, lus ensemble.</li>
@@ -1119,7 +1120,7 @@ const carnetFait = travailRessort[0]?.question || "Une situation de travail à c
         <div class="rp-bref"><p class="k">En bref ${pastille(e.n, e.mot)}</p><p>${e.bref}</p></div>
         <div class="rp-corps">${e.corps}</div>
         ${FILS[e.id] ? `<section class="rp-fils"><h3 class="rp-h">Les fils de cette étape</h3><p class="rp-legende">Chaque fil regroupe quelques questions sur un même thème. La barre donne son niveau en mots ; les réponses sont repliées.</p>${FILS[e.id].join("")}</section>` : e.reponses ? repliees("Les réponses derrière cette étape", e.reponses) : ""}
-        ${e.comprendre}${i === N - 1 ? garder(e.garder, true) : ""}`
+        ${e.comprendre}`
     })),
     { id: "ressources", court: "Pour aller plus loin", tete: "POUR ALLER PLUS LOIN", html: plusLoin },
     { id: "travail", court: "Fiche travail", annexe: true, tete: "OUTIL · FICHE TRAVAIL", html: ficheTravail },
@@ -1225,6 +1226,15 @@ function montrer(id, focus = true) {
 // sur le modèle du rapport Papillon et du gabarit du Traité RDR.
 const cssStr = (t) => `"${String(t).replace(/["\\]/g, "\\$&").replace(/\n/g, " ")}"`;
 const railXML = (t) => String(t).replace(/[&<>"\']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
+// « Depuis quand ? » en une phrase lisible. Rien si la personne n'a pas de difficulté particulière (T1) :
+// on n'écrit jamais « depuis pas de difficulté ».
+function phraseDuree(temps) {
+  const d = temps?.duree, e = temps?.evolution;
+  if (!d || d === "pas de difficulté") return "";
+  if (d === "ne sait pas") return "Tu ne sais pas dire exactement depuis quand.";
+  const suite = { "en hausse": ", et ça augmente", "en baisse": ", et ça diminue", "stable": ", à peu près stable", "fluctue beaucoup": ", avec des hauts et des bas" }[e] || "";
+  return `Ça dure depuis ${d}${suite}.`;
+}
 function railMargePDF(etapes, position) {
   const hMax = 250, ecart = 1.3, ratio = .55;
   const taille = Math.max(1.85, Math.min(2.5, (hMax - (etapes.length - 1) * ecart - etapes.length * 3) / (etapes.reduce((n, t) => n + t.length, 0) * ratio)));
@@ -1255,8 +1265,10 @@ function enTetesPDF() {
     mode === "synthese" && p.dataset.page === "synthese" ||
     mode === "court" && ["synthese", "plan", "portes"].includes(p.dataset.page) ||
     mode === "travail" && p.dataset.page === "travail");
-  const titreRail = (p) => ({ synthese: "Synthèse", lire: "Avant de lire", ressources: "Ressources", travail: "Outils et annexes", carnet: "Outils et annexes", annexes: "Outils et annexes" }[p.dataset.page] ||
-    `${pages.indexOf(p) - 1}. ${p.getAttribute("aria-label")}`);
+  // Étiquettes courtes : le rail de marge n'a que 25 cm pour treize repères, elles ne doivent jamais être coupées.
+  const RAIL = { fatigue: "Fatigue", signes: "Signes", balance: "Balance", retour: "Retour", absurde: "Absurde", rps: "Risques", autour: "Appuis", plan: "Plan", portes: "En parler" };
+  const titreRail = (p) => ({ synthese: "Synthèse", lire: "Lire", ressources: "Ressources", travail: "Outils", carnet: "Outils", annexes: "Annexes" }[p.dataset.page] ||
+    `${pages.indexOf(p) - 1}. ${RAIL[p.dataset.page] || p.getAttribute("aria-label")}`);
   const titres = [...new Set(retenues.map(titreRail))];
   let css = `@page { @top-right { content: ${cssStr(`Rapport du ${date}`)}; } }\n`;
   pages.forEach((p) => {

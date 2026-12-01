@@ -73,6 +73,8 @@ try {
       throw new Error("Le rapport réel n'a pas été rendu.");
     document.querySelector("#questionnaire").hidden=true;
     document.querySelector("#results").hidden=false;
+    // Comme sur le site : parcours.js (bloqué ici) met le corps en mode lecture du rapport.
+    document.body.classList.add("lecture-rapport");
     const summary={
       fictif:true,scenario:"Surcharge prolongée, ressources réduites, récupération fragile ; aucune alerte de sécurité",
       items: names.length,sections:Object.fromEntries(Object.entries(r.sectionScores)),totalDescriptif:r.totalScore,
