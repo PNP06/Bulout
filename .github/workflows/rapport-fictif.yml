@@ -32,6 +32,7 @@ jobs:
       - name: Exécuter 5 profils fictifs et contrôler 9 PDF imprimés
         run: node tests/generer-pdf-exemple.mjs
       - name: Publier les PDF, la capture et les données de contrôle
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Bull-Out-rapports-fictifs

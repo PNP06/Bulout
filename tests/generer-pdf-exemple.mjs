@@ -221,7 +221,10 @@ try {
       const textePdf=execFileSync("pdftotext",["-layout",fichier,"-"],{encoding:"utf8"});
       if(textePdf.trim().length<700)throw new Error(scenario.id+": PDF "+mode+" sans contenu lisible");
       const nbPages=Number(/Pages:\s+(\d+)/.exec(execFileSync("pdfinfo",[fichier],{encoding:"utf8"}))[1]);
-      if(mode==="synthese" && nbPages!==1)throw new Error(scenario.id+": la page 1 seule tient sur "+nbPages+" pages");
+      if(mode==="synthese" && nbPages!==1){
+        const suite=execFileSync("pdftotext",["-f","2","-layout",fichier,"-"],{encoding:"utf8"});
+        throw new Error(scenario.id+": la page 1 seule tient sur "+nbPages+" pages. Page 2 :\n"+suite.slice(0,1500));
+      }
       if(mode==="synthese" && resultat.hasAlert &&
          !/signal de sécurité (a été|est) déclaré/i.test(textePdf))
         throw new Error(scenario.id+": alerte absente du vrai PDF");
