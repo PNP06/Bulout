@@ -1,6 +1,7 @@
 /* Bull-Out : dossier stagiaire 5 pages — quatre modèles, questions, RPS, agir. */
 @font-face{font-family:Inter;src:url(fonts/inter-regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Inter;src:url(fonts/inter-semibold.woff2) format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:Poppins;src:url(fonts/poppins-extrabold.woff2) format("woff2");font-weight:800 900;font-display:swap}
 
 @page{size:A4;margin:0}
 :root{--pine:#123a33;--mid:#1d5c50;--green:#31795a;--creme:#f6efe2;--paper:#fbf8f2;--card:#fffdfa;--anis:#d8f25c;--orange:#c55a34;--warm:#fff1e8;--cool:#e8f2ed;--ink:#1d362f;--muted:#527067;--line:#cfd9d0}
@@ -46,3 +47,5 @@ h1{font-weight:850;font-size:25pt;line-height:1.1;letter-spacing:-.04em;color:va
 
 /* La barre d'outils ne doit jamais provoquer de défilement horizontal sur téléphone. */
 @media screen and (max-width:760px){.outils{width:100%;margin:0;gap:12px;padding:13px 15px;justify-content:center;flex-wrap:wrap;background:var(--pine)}.outils a{color:var(--anis)}}
+/* Charte du site : titres en Poppins, slogan dans chaque en-tête de page. */
+h1,h2{font-family:Poppins,Inter,Arial,sans-serif;font-weight:800}.mast .slogan{color:var(--orange);letter-spacing:.06em}

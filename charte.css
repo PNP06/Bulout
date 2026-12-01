@@ -385,12 +385,12 @@ mark { padding: 0 .12em; color: var(--sapin-deep); background: var(--anis); box-
 
 /* Signature « Prévention burn-out sans bullshit » partout */
 .brand-text { display: grid; gap: 3px; }
-.brand-text small { font: 700 10px/1.2 var(--title); letter-spacing: .1em; text-transform: uppercase; color: var(--hot-ink); }
-@media (max-width: 1240px) { .brand-text small { font-size: 9px; letter-spacing: .06em; } }
+.brand-text small { font: 700 11px/1.2 var(--title); letter-spacing: .08em; text-transform: uppercase; color: #9a4322; }
+@media (max-width: 1240px) { .brand-text small { font-size: 10px; letter-spacing: .05em; } }
 @media (max-width: 560px) {
   .brand > .brand-text { display: grid; }
   .brand-text > span { font-size: 15px; }
-  .brand-text small { font-size: 8px; letter-spacing: .04em; max-width: 120px; white-space: normal; line-height: 1.15; }
+  .brand-text small { font-size: 10px; letter-spacing: .02em; max-width: 140px; white-space: normal; line-height: 1.15; }
 }
 .home-hero h1 { font-size: clamp(40px, 7vw, 76px); line-height: 1; }
 .home-hero h1 em { display: block; }
@@ -402,7 +402,7 @@ mark { padding: 0 .12em; color: var(--sapin-deep); background: var(--anis); box-
   .main-nav { gap: 0; }
   .nav-direct, .nav-group summary { padding: 8px 8px; font-size: 13.5px; }
   .language-button { padding: 5px 8px; font-size: 11px; }
-  .brand-text small { font-size: 8.5px; letter-spacing: .03em; }
+  .brand-text small { font-size: 10px; letter-spacing: .02em; }
 }
 @media (min-width: 901px) and (max-width: 1040px) {
   .lbl-long { display: none; }
@@ -832,3 +832,8 @@ svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor;
 /* Bullshitomètre V3 et RA : la dernière option (« pas concerné·e », « je préfère ne pas répondre ») est en retrait. */
 .choices-retrait .choice:last-child .opt { border-style: dashed; background: transparent; }
 .choices-retrait .choice:last-child .opt-t { color: var(--muted); font-style: italic; }
+
+/* Accessibilité (audit 2026-12) : lien d'évitement visible au clavier, numéros d'urgence assez grands pour le doigt. */
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 1000; padding: 10px 16px; border-radius: 10px; background: var(--sapin, #123a33); color: #fff; font: 700 15px/1.2 var(--title); text-decoration: none; }
+.skip-link:focus { top: 12px; }
+@media screen { a[href^="tel:"] { display: inline-block; min-width: 24px; min-height: 24px; padding: 2px 4px; text-align: center; } }

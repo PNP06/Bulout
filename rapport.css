@@ -905,3 +905,19 @@ button.rp-cadran:focus-visible { outline: 3px solid var(--orange); outline-offse
   .rapport.pdf-synthese .rp-syn-priorites { padding: 9pt 11pt; }
   .rapport.pdf-synthese .rp-syn-questions { break-inside: avoid; }
 }
+
+/* Audit 2026-12 : moins de pages à moitié vides dans le PDF.
+   La synthèse et la méthode peuvent se couper entre deux constats ; une carte, elle, ne se coupe jamais.
+   La page de garde et la 4e de couverture vont jusqu'au bord, quel que soit le conteneur. */
+@media print {
+  .rapport.results { margin: 0 !important; padding: 0 !important; max-width: none !important; border: 0 !important; box-shadow: none !important; }
+  .rp-histoire { break-inside: auto; }
+  .rp-histoire li { break-inside: avoid; }
+  .rapport .rp-methode { break-inside: auto; }
+  .rp-methode > div > * { break-inside: avoid; }
+  .rp-sites { gap: 6pt; }
+  .rp-site { padding: 7pt; gap: 4pt; }
+  .rp-site p, .rp-site ul { font-size: 8pt; line-height: 1.4; }
+  .rp-site-acc { font-size: 9pt; }
+  .rp-apres ol { gap: 2pt; font-size: 9pt; }
+}

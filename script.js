@@ -1303,8 +1303,8 @@
     }
     const tendance = result.temporalAnswers?.find((a) => a.id === "T2")?.value;
     const precisions = tendance === 2
-      ? " La personne décrit aussi une aggravation récente, qui mérite d'être précisée."
-      : tendance === 0 ? " La personne décrit une amélioration récente, sans que son origine soit établie."
+      ? " Tu dis aussi que ça s'aggrave ces dernières semaines : c'est un point à suivre de près."
+      : tendance === 0 ? " Tu dis aussi que ça va un peu mieux ces dernières semaines : note ce qui a changé."
       : "";
     const qualiteEmpechee = result.temporalAnswers?.some((a) => a.id === "T4" && a.value >= 3);
     if (qualiteEmpechee && result.dominantDimensions.every((a) => a.score <= 6)) {
@@ -1317,10 +1317,15 @@
       return "Tu décris surtout des contraintes dans ton travail ; les manifestations d'épuisement ressortent moins. C'est une situation utile à examiner en prévention." + precisions;
     }
     if (result.profile.key === "exhaustion") {
-      return "Tu déclares des difficultés d'épuisement et de récupération. Leur origine et leur retentissement restent à préciser." + precisions;
+      return "Tu décris de l'épuisement et du mal à récupérer. La suite du rapport aide à voir d'où ça vient et ce que ça change." + precisions;
     }
     if (result.profile.key === "disengagement") {
       return "Tu décris une distance accrue vis-à-vis du travail ou des difficultés dans ton rapport à son utilité. Les raisons restent à explorer." + precisions;
+    }
+    if (result.dominantDimensions.every((section) => section.score < 13)) {
+      const avecNiveau = result.dominantDimensions.map((section) => `${section.shortTitle.replace(/^[A-F] /, "").toLowerCase()} (${section.score >= 7 ? "à surveiller" : "bas"})`);
+      const liste = avecNiveau.length > 1 ? `${avecNiveau.slice(0, -1).join(", ")} et ${avecNiveau[avecNiveau.length - 1]}` : avecNiveau[0];
+      return `Rien ne ressort fortement. Le plus marqué : ${liste}. Ce sont des pistes à suivre, pas des causes démontrées.` + precisions;
     }
     return `Tes réponses font ressortir notamment ${dominantNames}. Ce sont des pistes de discussion, pas des causes démontrées.` + precisions;
   }
