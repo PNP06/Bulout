@@ -805,6 +805,8 @@ button.rp-cadran:focus-visible { outline: 3px solid var(--orange); outline-offse
   .rapport .rp-som-bloc button { display: grid !important; }
   body:has(.rp-layout) { background: white !important; }
   body:has(.rp-layout) .site-header, body:has(.rp-layout) .site-footer { display: none !important; }
+  /* Le pied DD Lab (ddlab.fr/pied.js) s'ajoute en fin de page : en PDF, il créait une page presque vide. Le pied de page imprimé porte déjà le site. */
+  body:has(.rp-layout) ddlab-pied { display: none !important; }
 }
 
 /* Page de garde : écran (carte sapin, pastille, accent anis) et PDF pleine page (@page plein). */
@@ -1004,6 +1006,8 @@ button.rp-cadran:focus-visible { outline: 3px solid var(--orange); outline-offse
 }
 @media print {
   /* Page 1 tient sur une page, même avec le bandeau de sécurité. */
+  /* L'en-tête courant dit déjà « Page 1 · ton point en un coup d'œil » : pas de doublon. */
+  .rp-page[data-page="synthese"] .rp-syn-head .course-eyebrow { display: none; }
   .rp-page[data-page="synthese"] .rp-syn-head h2 { font-size: 19pt; margin: 0; }
   .rp-page[data-page="synthese"] .rp-syn-head p { font-size: 8.5pt; line-height: 1.35; }
   .rp-page[data-page="synthese"] .rp-securite { padding: 6pt 9pt; font-size: 8.5pt; }

@@ -30,13 +30,18 @@ await new Promise(resolve=>serve.listen(0,"127.0.0.1",resolve));
 const port=serve.address().port;
 let browser;
 try {
-  browser=await chromium.launch({headless:true,channel:"chrome",args:["--no-sandbox","--disable-dev-shm-usage"]});
+  // Chrome installé (CI) si présent, sinon le Chromium de Playwright.
+  const lancer=(o)=>chromium.launch({headless:true,args:["--no-sandbox","--disable-dev-shm-usage"],...o});
+  browser=await lancer({channel:"chrome"}).catch(()=>lancer({}));
   const page=await browser.newPage({viewport:{width:1280,height:900},deviceScaleFactor:1});
   const pageErrors=[];
   page.on("pageerror",e=>pageErrors.push(e.message));
   // Le parcours réel conditionne le questionnaire à la formation/diplôme.
   // Seul ce banc d'essai contourne cette navigation : les calculs et le rapport sont intacts.
   await page.route("**/parcours.js",route=>route.abort());
+  // Le pied DD Lab est servi par ddlab.fr : on le simule, pour vérifier qu'il ne s'imprime pas dans le rapport.
+  await page.route("https://ddlab.fr/pied.js",route=>route.fulfill({contentType:"text/javascript",
+    body:"(()=>{const e=document.createElement('ddlab-pied');e.style.cssText='all:initial;display:block';e.attachShadow({mode:'open'}).innerHTML='<footer style=\"text-align:center;font:13px/1.5 system-ui\">© 2026 David Devesa · ddlab.fr · Mentions légales et droits d’auteur</footer>';document.body.appendChild(e);})();"}));
   await page.goto(`http://127.0.0.1:${port}/test.html`,{waitUntil:"load"});
   await page.waitForFunction(()=>Boolean(window.BullOutDebug && document.querySelector('input[name="A1"]') && document.querySelector("#results")));
   const synth=await page.evaluate(()=>{
@@ -218,8 +223,13 @@ try {
         throw new Error(scenario.id+": PDF "+mode+" invalide");
       const textePdf=execFileSync("pdftotext",["-layout",fichier,"-"],{encoding:"utf8"});
       if(textePdf.trim().length<700)throw new Error(scenario.id+": PDF "+mode+" sans contenu lisible");
+      const nbPages=Number(/Pages:\s+(\d+)/.exec(execFileSync("pdfinfo",[fichier],{encoding:"utf8"}))[1]);
+      if(mode==="synthese" && nbPages!==1){
+        const suite=execFileSync("pdftotext",["-f","2","-layout",fichier,"-"],{encoding:"utf8"});
+        throw new Error(scenario.id+": la page 1 seule tient sur "+nbPages+" pages. Page 2 :\n"+suite.slice(0,1500));
+      }
       if(mode==="synthese" && resultat.hasAlert &&
-         !/Un signal de sécurité est déclaré/i.test(textePdf))
+         !/signal de sécurité (a été|est) déclaré/i.test(textePdf))
         throw new Error(scenario.id+": alerte absente du vrai PDF");
       if(mode==="travail" &&
          (!textePdf.includes("Préparer une discussion") ||

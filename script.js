@@ -2374,7 +2374,9 @@
     analyseBullshitMatrix,
     computeBullshit,
     getTemporalAnswers,
-    calculateResults
+    calculateResults,
+    buildActionPlans,
+    buildResultText
   };
 
 })();
