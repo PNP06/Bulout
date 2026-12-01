@@ -1014,7 +1014,8 @@ test("la formation et l'accueil montrent le schéma du rapport", () => {
   const parcours = read("parcours.js");
   assert.match(parcours, /schemaRapport\(i\)/);
   assert.match(parcours, /schemaRapport\(-1/);
-  assert.match(read("index.html"), /import \{ schemaRapport \} from "\.\/formation-illustrations\.js"/);
+  assert.match(read("index.html"), /type="module" src="home-schema\.js"/);
+  assert.match(read("home-schema.js"), /import \{ schemaRapport \} from "\.\/formation-illustrations\.js"/);
   assert.match(read("index.html"), /Quatre façons de regarder le burn-out/);
 });
 
