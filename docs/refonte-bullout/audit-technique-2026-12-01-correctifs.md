@@ -86,5 +86,9 @@ La PR est volontairement créée en brouillon. Avant fusion, fermer la PR suffit
 
 - Lecture statique et correctifs : réalisés sur la branche.
 - Tests exécutés localement : **non attestés** dans cet environnement (pas de clone réseau direct).
-- GitHub Actions : consulter les exécutions rattachées à la [PR #26](https://github.com/PNP06/Bulout/pull/26) ; ne pas confondre « pipeline vert » et recette du Worker effectivement déployé.
+- **GitHub Actions — code au commit `2a875bd5457a5966ff70118fd7099f08321b8ac5` :**
+  - [Vérifications Bull-Out — exécution 46670163610](https://github.com/PNP06/Bulout/actions/runs/46670163610) : **succès, 116 tests sur 116** (calculs, rapports, mémoire, robustesse et Worker).
+  - [Rapport de démonstration — exécution 46670163559](https://github.com/PNP06/Bulout/actions/runs/46670163559) : **succès** (parcours réel de reprise, scénario historique `skip`, profils fictifs et PDF).
+  - Un premier lancement avait échoué uniquement sur une assertion de test devenue obsolète après externalisation du module d'accueil ; assertion actualisée dans `tests/mesures-rapport.test.cjs`. Aucun changement du moteur requis pour lever cet échec.
+  - Ces succès vérifient la branche et le Worker simulé, **pas** le Cloudflare Worker déjà déployé.
 - Déploiement Cloudflare et validation réelle : **non exécutés par cette PR**.
