@@ -645,7 +645,6 @@
 
     questionnaireRoot.appendChild(fragment);
     progressTotal.textContent = String(sections.length * 6 + exchangePart.questions.length + rpsPart.questions.length + bullshitPart.questions.length + humorReactionPart.questions.length + absurdeReactionPart.questions.length + strengthPart.questions.length + temporalPart.questions.length + contextQuestions.length + alertQuestions.length);
-    console.debug("Questionnaire initialisé", { sections: sections.length, contextQuestions: contextQuestions.length, alertQuestions: alertQuestions.length });
   }
 
   function questionShell(name, text) {
@@ -902,7 +901,11 @@
   const partItems = (part) => (part ? [...part.querySelectorAll(".question-item")] : []);
   const answerLabel = (item) => {
     const checked = item.querySelector("input:checked");
-    return checked ? checked.closest(".choice").querySelector(".opt-t").textContent : "";
+    if (!checked) return "";
+    // Les sauvegardes historiques peuvent contenir une réponse "skip" cachée,
+    // sans parent .choice : ne jamais bloquer le récapitulatif d'une partie.
+    if (checked.value === "skip") return "Partie passée";
+    return checked.closest(".choice")?.querySelector(".opt-t")?.textContent || "Réponse renseignée";
   };
 
   // Une question à la fois. Après la dernière question d'une partie : le résumé de la partie.
@@ -1045,7 +1048,6 @@
     if (progressCount) progressCount.textContent = String(answered);
     if (progressTotal) progressTotal.textContent = String(total);
     if (progressBar) progressBar.style.width = `${percentage}%`;
-    console.debug("Progression mise à jour", { answered, total, percentage });
   }
 
   function getLevel(score) {
@@ -1090,18 +1092,7 @@
       comment: sectionComments[section.id][level.label]
     };
 
-    console.debug("Score section calculé", {
-      section: section.id,
-      rawValues,
-      values,
-      reversed: Boolean(section.reversed),
-      score,
-      level: level.label,
-      highItems,
-      maxItems
-    });
     if (section.reversed) {
-      console.debug("Inversion de E appliquée", { rawValues, riskValues: values });
     }
     return result;
   }
@@ -1118,8 +1109,6 @@
       const selected = form.querySelector(`input[name="context${index + 1}"]:checked`);
       return { ...question, yes: selected?.value === "yes", answered: Boolean(selected) };
     });
-    console.debug("Réponses contexte", answers);
-    console.debug("Contexte détecté", answers.filter((answer) => answer.yes).map((answer) => answer.id));
     return answers;
   }
 
@@ -1264,7 +1253,6 @@
       .filter((answer) => answer.riskScore >= minScore)
       .sort((left, right) => right.riskScore - left.riskScore || left.id.localeCompare(right.id))
       .slice(0, 5);
-    console.debug("Top items détectés", { minScore, topItems });
     return topItems;
   }
 
@@ -1287,7 +1275,6 @@
     }
 
     const profile = { key: profileKey, ...profileRecommendations[profileKey] };
-    console.debug("Choix du profil", { profileKey, sectionScores, totalScore, hasAlert });
     return profile;
   }
 
@@ -1461,7 +1448,6 @@
     }
 
     const priority = ["safety", "exposure", "resources", "recovery", "meaning", "followup"].flatMap((bucket) => buckets[bucket]).slice(0, 5);
-    console.debug("Actions prioritaires générées", { buckets, priority, context: [...contextYes] });
     return priority;
   }
 
@@ -1592,17 +1578,6 @@
       ...recommendation,
       stakeholder: stakeholders[recommendation.key]
     }));
-    console.debug("Recommandations d'interlocuteurs", {
-      scores,
-      alertFlags,
-      contextAnswers,
-      profile: profile.key,
-      selected: selected.map((recommendation) => ({
-        key: recommendation.key,
-        name: recommendation.stakeholder.name,
-        why: recommendation.why
-      }))
-    });
     return selected;
   }
 
@@ -1708,7 +1683,6 @@
     // Lecture de l'absurde (absurde.js) : niveau pour la jauge « Ton travail » et portrait du recul pour « Toi ».
     const lecteurAbsurde = window.BullOutAbsurde;
     if (lecteurAbsurde) result.lectureAbsurde = { score: lecteurAbsurde.scoreAbsurde(result), recul: lecteurAbsurde.reculAbsurde(result) };
-    console.debug("Résultat global calculé", result);
     return result;
   }
 
@@ -1881,11 +1855,6 @@
       : "Lecture d'abord individuelle, à réviser si d'autres personnes décrivent les mêmes difficultés.";
     const yesAlerts = result.alertAnswers.filter((answer) => answer.yes).length;
 
-    console.debug("Résumé copiable généré", {
-      context: contextLines,
-      collectiveLine,
-      stakeholders: stakeholderLines.length
-    });
     return [
       "Résultat questionnaire Bull-Out",
       "Période de référence : 4 dernières semaines",
@@ -1969,9 +1938,7 @@
     try {
       await navigator.clipboard.writeText(text);
       button.textContent = "Copié";
-      console.debug("Copie réussie", { length: text.length });
     } catch (error) {
-      console.debug("Clipboard API indisponible, fallback textarea", error);
       const textarea = document.createElement("textarea");
       textarea.value = text;
       textarea.setAttribute("readonly", "");
@@ -1997,14 +1964,11 @@
         const source = container?.querySelector(".copy-source") || container?.querySelector("p");
         const text = explicitText || source?.innerText || source?.textContent || "";
         if (!text.trim()) {
-          console.debug("Copie ignorée : aucun texte trouvé", { button });
           return;
         }
-        console.debug("Bouton copier activé", { page: document.body.className || "index", length: text.length });
         copyText(text.trim(), button);
       });
     });
-    console.debug("Boutons copier initialisés", { count: copyButtons.length });
   }
 
   function initNavigation() {
@@ -2280,6 +2244,9 @@
     const invalidateReport = () => {
       delete resultsPanel.dataset.ready;
       resultsPanel.hidden = true;
+      // Cacher le panneau ne supprime pas les données de santé du DOM.
+      resultsPanel.replaceChildren();
+      document.getElementById("rp-entetes")?.remove();
       latestResultText = "";
     };
     form.addEventListener("change", () => { invalidateReport(); updateProgress(); });
@@ -2298,7 +2265,6 @@
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       formError.hidden = true;
-      console.debug("Soumission du questionnaire burn-out");
       if (document.querySelector("#questionnaire").hidden) return;
       const result = calculateResults();
 
@@ -2313,7 +2279,6 @@
         } else {
           firstMissing?.closest(".question-item")?.scrollIntoView({ behavior: "smooth", block: "center" });
         }
-        console.debug("Calcul interrompu : réponses manquantes");
         return;
       }
 
@@ -2323,13 +2288,11 @@
     resetButton?.addEventListener("click", () => {
       form.reset();
       form.querySelectorAll(".q-safety").forEach((box) => { box.hidden = true; });
-      resultsPanel.hidden = true;
+      invalidateReport();
       formError.hidden = true;
-      latestResultText = "";
       form.querySelectorAll(".question-item").forEach((item) => item.classList.remove("is-answered", "is-missing"));
       showPart(0, true);
       updateProgress();
-      console.debug("Questionnaire réinitialisé");
     });
 
     document.addEventListener("click", (event) => {
@@ -2342,9 +2305,6 @@
     updateProgress();
     initStartDialog();
   } else {
-    console.debug("Aucun questionnaire détecté sur cette page : initialisation limitée aux boutons copier", {
-      page: document.body.className || document.title
-    });
   }
 
   window.BullOutDebug = {

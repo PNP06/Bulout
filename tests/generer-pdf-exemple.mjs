@@ -239,6 +239,26 @@ try {
     controlesScenarios.push(resultat);
     if(pageErrors.length)throw new Error(scenario.id+": erreur JavaScript : "+pageErrors.join(" ; "));
   }
+  // Une modification du questionnaire invalide le rapport et purge aussi ses données du DOM.
+  const apresModification = await page.evaluate(() => {
+    const form = document.querySelector("#burnout-form");
+    const root = document.querySelector("#results");
+    const avant = root.querySelectorAll(".rp-page").length;
+    const choix = form.querySelector('input[name="A1"][value="0"]');
+    choix.checked = true;
+    choix.dispatchEvent(new Event("change", { bubbles: true }));
+    return {
+      avant,
+      apres: root.childElementCount,
+      ready: root.dataset.ready,
+      hidden: root.hidden,
+      css: Boolean(document.getElementById("rp-entetes"))
+    };
+  });
+  if (apresModification.avant === 0 || apresModification.apres !== 0 ||
+      apresModification.ready !== undefined || !apresModification.hidden || apresModification.css)
+    throw new Error("Le rapport précédent reste dans le DOM après modification : " +
+      JSON.stringify(apresModification));
   await writeFile(join(OUT,"verification-scenarios-moteur.json"),JSON.stringify(controlesScenarios,null,2),"utf8");
   console.log("MATRICE_PROFILS="+JSON.stringify(controlesScenarios));
   // Recette visuelle minimale des deux zones nouvellement développées.

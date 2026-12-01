@@ -166,6 +166,33 @@ try {
     await prive.close();
   });
 
+  await etape("ancienne sauvegarde : une satire entièrement passée ne casse pas le récapitulatif", async () => {
+    await page.evaluate(k => {
+      const bs = Object.fromEntries(Array.from({ length: 13 }, (_, i) => ["BS" + (i + 1), "skip"]));
+      const hr = Object.fromEntries(Array.from({ length: 4 }, (_, i) => ["HR" + (i + 1), "5"]));
+      const ra = { RA1: "4", RA2: "4" };
+      localStorage.setItem(k, JSON.stringify({
+        v: 1, le: new Date().toISOString(), ou: "#questionnaire",
+        progression: {
+          format: "bull-out-progression-11", versionFormation: "2026-11-11-chapitres",
+          versionQuestions: "2026-11-rps-v1", versionBullshitometre: "2026-11-bs-v3",
+          versionReactionHumour: "2026-11-hr-v2", versionReactionAbsurde: "2026-11-ra-v1",
+          chapitres: [...Array(11).keys()], bonnes: 11,
+          dateDiplome: "2026-12-01", ouvert: true, reponses: { ...bs, ...hr, ...ra }
+        }
+      }));
+    }, CLE);
+    await aller("#questionnaire");
+    await page.evaluate(() => {
+      const parties = [...document.querySelectorAll(".question-section")];
+      const index = parties.findIndex(partie => partie.dataset.part === "BS");
+      if (index < 0) throw new Error("Partie satirique introuvable");
+      document.querySelector('.q-rail-left button[data-go="' + index + '"]').click();
+    });
+    assert.match(await page.locator('[data-part="BS"] .part-review').innerText(), /Partie passée/);
+    assert.deepEqual(erreurs, []);
+  });
+
   await etape("aucune erreur JavaScript", async () => assert.deepEqual(erreurs, []));
 } finally {
   await browser.close();
