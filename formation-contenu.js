@@ -130,7 +130,7 @@ export const chapitres = [
       ["INRS · épuisement professionnel ou burnout", "https://www.inrs.fr/risques/epuisement-burnout/ce-qu-il-faut-retenir.html"],
     ],
     nechange: "Que ce ne soit « pas encore » un burn-out ne veut pas dire que tout va bien. Une fatigue qui ne passe plus mérite qu’on agisse maintenant, pas quand elle aura un nom.",
-    piece: { nom: "Ta fatigue et ton corps", texte: "Au centre de ton rapport, la question de ce chapitre : le repos te rend-il ce que le travail te prend ? L’épuisement, décrocher le soir, dormir, et ce que change un congé. À droite, ce que la fatigue abîme quand elle dure : symptômes, erreurs, ce qu’on prend pour tenir.", rapport: "la jauge « Ta fatigue », la case « Ta fatigue » et la case « Ton corps »." },
+    piece: { nom: "Ta fatigue et ton corps", texte: "Au centre de ton rapport, la question de ce chapitre : le repos te rend-il ce que le travail te prend ? L’épuisement, décrocher le soir, dormir, et ce que change un congé. À droite, ce que la fatigue abîme quand elle dure : symptômes, erreurs, ce qu’on prend pour tenir.", rapport: "page 1, la jauge « Ta fatigue » et ses quatre thèmes (l’épuisement, décrocher le soir, le sommeil, en congé) ; puis la partie 2, « Ta fatigue ». Ton corps est dans la partie 3, « Ce que ça change »." },
     suite: "Si le burn-out a trois signes, pourquoi ne regarde-t-on souvent que la fatigue ? C’est la question du chapitre suivant.",
   },
 
@@ -225,7 +225,7 @@ export const chapitres = [
       "Voir les trois signes ensemble oriente la discussion. Cela ne dit ni dans quel ordre ils sont apparus, ni que le travail a causé chacun d’eux.",
     ],
     nechange: "Repérer un signe ne t’oblige à rien. Mais un cynisme qui s’installe ou des erreurs inhabituelles sont des informations, pas des défauts à cacher.",
-    piece: { nom: "Ta relation au travail", texte: "Ton rapport regarde séparément les trois signes de Maslach, marqués M : l’épuisement, déjà dans ta fatigue, puis la distance et la perte d’efficacité, avec le sens à part. Pour ne pas réduire l’usure à la fatigue.", rapport: "la case « Ta relation au travail », les pastilles M et les dimensions « Épuisement », « Distance mentale » et « Perte d’efficacité et de sens »." },
+    piece: { nom: "Ta relation au travail", texte: "Ton rapport regarde séparément les trois signes de Maslach, marqués M : l’épuisement, déjà dans ta fatigue, puis la distance et la perte d’efficacité, avec le sens à part. Pour ne pas réduire l’usure à la fatigue.", rapport: "page 1, la jauge « Ce que ça change » et trois de ses thèmes (la distance avec le travail, l’efficacité, le sens) ; puis la partie 3, où les signes marqués M se lisent un par un. L’épuisement, lui, est un thème de la jauge « Ta fatigue »." },
     suite: "Ces trois signes décrivent ce que tu vis. Ils ne disent pas ce qui, dans le travail, les produit. C’est le rôle du chapitre suivant.",
   },
 
@@ -337,7 +337,7 @@ export const chapitres = [
       "La théorie de Hobfoll (COR) aide à comprendre une aggravation par étapes. Bull-Out ne calcule pas de score COR, et une spirale se vérifie avec la chronologie réelle : chaque flèche est une hypothèse.",
     ],
     nechange: "Dire que le travail pèse n’accuse personne. C’est décrire une situation qu’on peut modifier, et c’est plutôt une bonne nouvelle.",
-    piece: { nom: "Ton travail t’aide-t-il assez ?", texte: "Ton rapport pose tes réponses sur une pesée : d’un côté ce qu’on te demande, de l’autre ce qui t’aide (marge, manager, collègues, clarté). Une phrase dit de quel côté ça penche.", rapport: "la première pesée du schéma et les dimensions « Exigences » et « Manque de ressources »." },
+    piece: { nom: "Ton travail t’aide-t-il assez ?", texte: "Ton rapport pose tes réponses sur une pesée : d’un côté ce qu’on te demande, de l’autre ce qui t’aide (marge, manager, collègues, clarté). Une phrase dit de quel côté ça penche.", rapport: "page 1, dans la jauge « Ton travail », les thèmes « La charge » et « L’aide que tu reçois » ; puis la partie 1.1, « Ton travail t’aide-t-il assez ? », avec la pesée." },
     suite: "Il reste une question que la balance ne pose pas : qu’est-ce que tu reçois en retour de tout cet effort ?",
   },
 
@@ -430,7 +430,7 @@ export const chapitres = [
       "Quand les deux lectures pointent la même difficulté, ce ne sont donc pas deux preuves indépendantes : ce sont deux angles sur des réponses en partie communes.",
     ],
     nechange: "Aimer son travail ne protège pas de l’usure. Ce n’est pas un défaut d’en faire beaucoup : c’est une information sur ce que le poste demande vraiment.",
-    piece: { nom: "Ce que tu donnes est-il payé ?", texte: "Ton rapport pèse ce que tu donnes contre ce que tu reçois (estime, équité, salaire, avenir), et regarde si tu es trop investi·e (dire non, vouloir prouver).", rapport: "la seconde pesée et la case « Trop investi·e ? »." },
+    piece: { nom: "Ce que tu donnes est-il payé ?", texte: "Ton rapport pèse ce que tu donnes contre ce que tu reçois (estime, équité, salaire, avenir), et regarde si tu es trop investi·e (dire non, vouloir prouver).", rapport: "page 1, dans la jauge « Ton travail », le thème « Le retour sur tes efforts » ; puis la partie 1.2, avec la seconde pesée et ce qui dit si tu es trop investi·e." },
     suite: "Donner beaucoup pour peu, c’est déjà lourd. Donner beaucoup pour rien, c’est pire : le chapitre suivant parle de l’absurde.",
   },
 
@@ -516,7 +516,7 @@ export const chapitres = [
       ["Ameli · risques psychosociaux et obligation de prévention", "https://www.ameli.fr/entreprise/sante-travail/risques/risques-psychosociaux-rps"],
     ],
     nechange: "Ta vie personnelle t’appartient. Tu n’as pas à la raconter pour qu’on regarde ta charge de travail.",
-    piece: { nom: "Tes appuis et ta vie hors travail", texte: "Ton rapport note ce qui te tient (tes appuis), ce que tu portes à côté (une vie perso lourde, en pointillés) et ce que le travail te fait sacrifier (loisirs, liens). Ce qui est perso change la lecture, jamais le score.", rapport: "les cases « Tes appuis » et « Ta vie hors travail », les éléments de contexte, et les interlocuteurs qu’ils font proposer." },
+    piece: { nom: "Tes appuis et ta vie hors travail", texte: "Ton rapport note ce qui te tient (tes appuis), ce que tu portes à côté (une vie perso lourde, en pointillés) et ce que le travail te fait sacrifier (loisirs, liens). Ce qui est perso change la lecture, jamais le score.", rapport: "page 1, le repère « Ce qui te tient » ; la partie 2.2, « Tes appuis, ton contexte », avec les éléments de contexte et les interlocuteurs qu’ils font proposer. Ta vie hors travail est dans la jauge « Ce que ça change » (partie 3)." },
     suite: "Et si un test sanguin pouvait trancher ? Le chapitre suivant regarde ce que valent les mesures, cortisol compris.",
   },
 
@@ -599,7 +599,7 @@ export const chapitres = [
       ["Endocrine Society · la « fatigue surrénalienne » n’est pas un diagnostic", "https://www.endocrine.org/patient-engagement/endocrine-library/adrenal-fatigue"],
     ],
     nechange: "Qu’aucun test sanguin ne voie ton usure ne veut pas dire qu’elle n’existe pas. Elle se lit dans ce que tu vis et dans ton travail : c’est là que Bull-Out regarde.",
-    piece: { nom: "Les trois jauges", texte: "Ton rapport résume chaque colonne par une jauge : ton travail, ta fatigue, les impacts. Un mot, pas un pourcentage ; une tendance, pas un diagnostic. Chaque dimension se lit ensuite une par une, sans total.", rapport: "les trois jauges en tête du rapport, et les scores par dimension avec la façon de les lire." },
+    piece: { nom: "Les trois jauges", texte: "Ton rapport s’ouvre sur trois jauges : ton travail, ta fatigue, ce que ça change. Sous chacune, quatre thèmes, chacun avec un feu de couleur et un mot. La jauge prend le thème le plus lourd : un seul thème qui use suffit à la faire monter, rien n’est additionné. Un mot, pas un pourcentage ; une tendance, pas un diagnostic.", rapport: "la page 1, puis une partie par jauge, dans le même ordre (1 ton travail, 2 ta fatigue, 3 ce que ça change)." },
     suite: "Avant d’agir, une dernière carte : les six familles de risques du travail. Elles mettent un nom officiel sur ce que montre ta colonne LE TRAVAIL.",
   },
 
@@ -700,7 +700,7 @@ export const chapitres = [
       ["INRS · réglementation en matière de risques psychosociaux", "https://www.inrs.fr/risques/psychosociaux/reglementation.html"],
     ],
     nechange: "Agir sur le travail ne veut pas dire que tout dépend de toi. Si tu n’as pas la main, ta part est de dire clairement ce qui ne tient pas, et à qui.",
-    piece: { nom: "Où agir", texte: "Ton rapport montre où agir, sous chaque colonne : sur le travail d’abord (retirer, reporter, simplifier), prendre soin de toi sans tout porter seul, suivre l’impact pour voir si ça bouge. Il propose des actions à 72 heures et à deux semaines, avec des phrases prêtes à l’emploi.", rapport: "la bande « Où agir » du schéma et le plan." },
+    piece: { nom: "Où agir", texte: "Ton rapport montre où agir, sous chaque colonne : sur le travail d’abord (retirer, reporter, simplifier), prendre soin de toi sans tout porter seul, suivre l’impact pour voir si ça bouge. Il propose des actions à 72 heures et à deux semaines, avec des phrases prêtes à l’emploi.", rapport: "page 1, « Par quoi commencer » ; puis la partie 4, « Agir » (4.1, ton plan et tes rituels)." },
     suite: "Agir sur le travail, c’est aussi ce que la loi attend. Que dit-elle exactement, et comment se protéger ? C’est le chapitre suivant.",
   },
 
@@ -805,7 +805,7 @@ export const chapitres = [
       ["Service-public.fr · obligations de l’employeur en santé et sécurité", "https://entreprendre.service-public.fr/vosdroits/F33437"],
     ],
     nechange: "Ces repères ne remplacent pas un avis juridique. Ils servent à savoir quand demander conseil, et à ne pas attendre d’être à bout pour le faire.",
-    piece: { nom: "Depuis quand", texte: "Ton rapport date ce que tu vis : depuis quand, dans quel sens ça évolue, ce que change un congé. Il t’aide à garder une trace utile : des faits, des dates, des demandes précises, jamais ta santé.", rapport: "la bande « Depuis quand ? » du schéma, les actions « demander » et les phrases prêtes à l’emploi." },
+    piece: { nom: "Depuis quand", texte: "Ton rapport date ce que tu vis : depuis quand, dans quel sens ça évolue, ce que change un congé. Il t’aide à garder une trace utile : des faits, des dates, des demandes précises, jamais ta santé.", rapport: "page 1, le repère « Depuis quand » ; la partie 2.2 ; puis la partie 4.2, « En parler, garder une trace », avec les phrases prêtes à l’emploi." },
     suite: "Il reste une question : à qui en parler, selon ce qui se passe ? C’est le dernier chapitre.",
   },
 
@@ -906,7 +906,7 @@ export const chapitres = [
       ["INRS · les acteurs de la prévention en entreprise", "https://www.inrs.fr/demarche/acteurs-prevention/ce-qu-il-faut-retenir.html"],
     ],
     nechange: "Tu n’as pas à trouver la porte parfaite. N’importe quelle porte ouverte vaut mieux que le silence : chacun peut t’orienter vers le bon interlocuteur.",
-    piece: { nom: "Les portes", texte: "Ton rapport propose une porte par zone (le travail, toi, entre les deux), selon tes réponses, et garde la sécurité à part.", rapport: "la liste des interlocuteurs, et les numéros d’urgence en cas de signal d’alerte." },
+    piece: { nom: "Les portes", texte: "Ton rapport propose une porte par zone (le travail, toi, entre les deux), selon tes réponses, et garde la sécurité à part.", rapport: "la partie 4.2, « En parler, garder une trace » : les interlocuteurs proposés d’après tes réponses, avec une phrase pour chacun, et les numéros d’urgence, toujours rappelés. Ils passent en tête du rapport dès qu’un signal d’alerte est coché." },
     suite: "Tu as toutes les pièces. Avant le test final, la synthèse les rassemble : les quatre approches autour de Sam, les idées clefs, et ton dossier stagiaire à emporter.",
   },
 ];
@@ -1344,7 +1344,7 @@ const chapitreRPS = {
   "piece": {
     "nom": "Les six pastilles",
     "texte": "Pas de boîte en plus : les six familles se posent en pastilles numérotées sur la colonne LE TRAVAIL, et s’allument quand tes réponses les signalent.",
-    "rapport": "la carte des six familles, avec pour chacune ce que tes réponses en disent, ce qu’elles ne disent pas, et une question pour agir."
+    "rapport": "la partie 1.4, « À quoi ton travail t’expose-t-il, même si tu tiens encore ? » : les six familles, avec pour chacune ce que tes réponses en disent, ce qu’elles ne disent pas, et une question pour agir."
   },
   "suite": "On sait maintenant où chercher les expositions. Le chapitre suivant aide à transformer ces signaux en <b>arbitrages concrets</b> sur le travail."
 };
@@ -1522,7 +1522,7 @@ const chapitreAbsurde = {
     "Il montre la part de situations absurdes que tu reconnais. Il ne prouve pas qu’un processus est inutile, ni qu’il a causé ta fatigue.",
   ],
   nechange: "Rire de l’absurde n’oblige pas à l’accepter, et s’en agacer n’est pas un défaut. Dans les deux cas, la question reste la même : qu’est-ce qu’on peut retirer ?",
-  piece: { nom: "L’absurde", texte: "Ton rapport ajoute l’absurde dans la colonne « Le travail », à côté des deux pesées, et décrit dans « Toi » ta façon de le prendre.", rapport: "la boîte « L’absurde » (pipeau) dans la jauge du travail, la case « Ton recul face à l’absurde » dans « Toi », et l’étape 5 du rapport, qui détaille tes réponses au bullshitomètre." },
+  piece: { nom: "L’absurde", texte: "Ton rapport ajoute l’absurde dans la colonne « Le travail », à côté des deux pesées, et décrit dans « Toi » ta façon de le prendre.", rapport: "page 1, dans la jauge « Ton travail », le thème « L’absurde » ; puis la partie 1.3, qui détaille tes réponses au bullshitomètre et décrit ton recul, en mots, sans points." },
   suite: "L’absurde vient de l’organisation. Et quand, en plus, la vie personnelle de Sam se complique ? C’est le piège du chapitre suivant.",
 };
 

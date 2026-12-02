@@ -1000,8 +1000,8 @@ test("chaque chapitre pose sa pièce et sa règle, comme le papillon de Papillon
   assert.match(schema({ chapitre: 7 }), /<title>Conflits de valeurs<\/title>/);
   assert.doesNotMatch(schema({ chapitre: 6 }), /<title>Conflits de valeurs<\/title>/);
   // Chapitre 7 : les trois jauges.
-  assert.match(schema({ chapitre: 6 }), /Les impacts/);
-  assert.doesNotMatch(schema({ chapitre: 5 }), />Les impacts</);
+  assert.match(schema({ chapitre: 6 }), /Ce que ça change/);
+  assert.doesNotMatch(schema({ chapitre: 5 }), />Ce que ça change</);
   // Schéma complet : tout est posé, rien n'est surligné, la sécurité reste à part.
   const complet = schema();
   assert.equal(halos(complet), 0);
