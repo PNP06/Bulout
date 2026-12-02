@@ -1,7 +1,7 @@
 // Le schéma Bull-Out : un seul dessin pour l'accueil, la formation et le rapport.
 // Il se construit chapitre par chapitre, comme le papillon de Papillon : chaque pièce apporte une donnée ET une règle de lecture.
 //
-//   [ Ton travail ]  →  [ Ta fatigue ]  →  [ Les impacts ]      ← trois jauges : la vue d'ensemble, d'un coup d'œil
+//   [ Ton travail ]  →  [ Ta fatigue ]  →  [ Ce que ça change ] ← trois jauges : la vue d'ensemble, d'un coup d'œil
 //    LE TRAVAIL           TOI                L'IMPACT DANS TA VIE ← sous chaque jauge, le pourquoi
 //    deux pesées          ta fatigue         ta relation au travail (Maslach)
 //    l'absurde            trop investi·e ?   ton corps
@@ -70,7 +70,7 @@ export const SAM = {
 
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}"${o.a ? ` text-anchor="${o.a}"` : ""} fill="${o.c || C.sapin}" font-size="${o.size || 13}" font-weight="${o.w || 600}" font-family="${o.titre ? "Poppins, sans-serif" : "Inter, sans-serif"}"${o.op ? ` opacity="${o.op}"` : ""}${o.it ? ' font-style="italic"' : ""}>${esc(s)}</text>`;
-const JAUGES = [["Ton travail", "LE TRAVAIL", "Que te demande-t-il ? Que te rend-il ?"], ["Ta fatigue", "TOI", "Comment tu tiens ?"], ["Les impacts", "L'IMPACT DANS TA VIE", "Qu'est-ce que ça change ?"]];
+const JAUGES = [["Ton travail", "LE TRAVAIL", "Que te demande-t-il ? Que te rend-il ?"], ["Ta fatigue", "TOI", "Comment tu tiens ?"], ["Ce que ça change", "L'IMPACT DANS TA VIE", "Qu'est-ce que l'usure change ?"]];
 
 /**
  * Dessine le schéma.

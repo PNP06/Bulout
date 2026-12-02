@@ -222,22 +222,22 @@ const ICONES = {
   echange: (c) => `<path d="M-16 -6h26l-6 -6M16 6h-26l6 6" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
 export function quatreApproches(lecons = false, modeles = []) {
-  const W = 760, H = lecons ? 600 : 440;
+  const W = 760, H = lecons ? 700 : 440;
   const cartes = [
-    { n: 3, nom: "Demandes et aides", sous: "JD-R · la balance", q: "Ce que le travail demande pèse-t-il plus que ce qui aide ?", ic: "balance", x: 20, y: 74, c: C.ink, chap: 3 },
-    { n: 4, nom: "Donner et recevoir", sous: "Siegrist · l’échange", q: "Ce que Sam reçoit est-il à la hauteur de ce qu’il donne ?", ic: "echange", x: 20, y: lecons ? 314 : 250, c: C.ink, chap: 4 },
-    { n: 1, nom: "La récupération", sous: "effort-récupération · la boucle", q: "Le repos répare-t-il encore sa fatigue ?", ic: "boucle", x: 500, y: 74, c: C.mid, chap: 1 },
-    { n: 2, nom: "Les trois signes", sous: "Maslach · les signes", q: "Qu’est-ce que l’usure change chez lui ?", ic: "signes", x: 500, y: lecons ? 314 : 250, c: C.mid, chap: 2 },
+    { n: 3, nom: "Demandes et aides", sous: "JD-R · la balance", q: "Ce que le travail demande pèse-t-il plus que ce qui aide ?", ic: "balance", x: 20, y: 74, c: C.ink, chap: 3, mots: "exigences · ressources" },
+    { n: 4, nom: "Donner et recevoir", sous: "Siegrist · l’échange", q: "Ce que Sam reçoit est-il à la hauteur de ce qu’il donne ?", ic: "echange", x: 20, y: lecons ? 360 : 250, c: C.ink, chap: 4, mots: "effort · récompense · surinvestissement" },
+    { n: 1, nom: "La récupération", sous: "effort-récupération · la boucle", q: "Le repos répare-t-il encore sa fatigue ?", ic: "boucle", x: 500, y: 74, c: C.mid, chap: 1, mots: "effort · récupération · détachement" },
+    { n: 2, nom: "Les trois signes", sous: "Maslach · les signes", q: "Qu’est-ce que l’usure change chez lui ?", ic: "signes", x: 500, y: lecons ? 360 : 250, c: C.mid, chap: 2, mots: "épuisement · cynisme · efficacité réduite" },
   ];
   const sam = Object.fromEntries(modeles.map((m, i) => [[1, 2, 3, 4][i], m.sam]));
-  const hc = lecons ? 220 : 160;
+  const hc = lecons ? 266 : 160;
   const carte = (k) => `<g transform="translate(${k.x},${k.y})"><rect width="240" height="${hc}" rx="18" fill="${C.card}" stroke="${k.c}" stroke-opacity=".35" stroke-width="2"/>
       <g transform="translate(34,34)"><circle r="22" fill="${C.creme}"/>${ICONES[k.ic](k.c)}</g>
       ${t(66, 30, `Approche ${k.n}`, { cls: "k", c: k.c })}${t(66, 50, k.nom, { cls: "b" })}
       ${t(16, 78, k.sous, { cls: "s", c: C.muted })}
-      ${lignes(16, 100, k.q, 34, { cls: "s" })}
+      ${lecons ? `${lignes(16, 98, k.mots, 28, { cls: "b", c: k.c, h: 16 })}${lignes(16, 140, k.q, 34, { cls: "s" })}` : lignes(16, 100, k.q, 34, { cls: "s" })}
       ${lecons && sam[k.n] ? `<rect x="10" y="${hc - 94}" width="220" height="84" rx="12" fill="${k.c === C.ink ? "#fbe3d6" : "#e3eee9"}"/>${t(20, hc - 74, "Chez Sam :", { cls: "k", c: k.c })}${lignes(20, hc - 54, sam[k.n], 31, { cls: "b", h: 16 })}` : ""}</g>`;
-  const cy = lecons ? 304 : 236;
+  const cy = lecons ? 350 : 236;
   const fils = cartes.map((k) => { const x1 = k.x < 300 ? k.x + 240 : k.x, y1 = k.y + hc / 2; return `<path d="M${x1} ${y1}C${(x1 + 380) / 2} ${y1} ${(x1 + 380) / 2} ${cy} ${x1 < 380 ? 318 : 442} ${cy}" fill="none" stroke="${k.c}" stroke-width="3" stroke-dasharray="${k.c === C.mid ? "0" : "0"}" stroke-opacity=".55"/>`; }).join("");
   const desc = lecons
     ? "Sam au centre. Autour de lui, quatre approches. À gauche, deux regardent son travail : demandes et aides (JD-R, la balance) et donner et recevoir (Siegrist, l’échange). À droite, deux regardent ce qu’il vit : la récupération (la boucle) et les trois signes (Maslach). Sous chacune, ce qu’elle apprend sur Sam : " + modeles.map((m) => m.sam).join(" ")

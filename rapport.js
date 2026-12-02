@@ -408,7 +408,7 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
   const hrLigne = (id, label, use) => (hr && hr[id] !== null && hr[id] !== undefined ? [{ label, mot: HRMOTS[hr[id]], n: use ? (hr[id] >= 3 ? 2 : hr[id] === 2 ? 1 : 0) : 0 }] : []);
   const perso = ctxOui.find((a) => a.id === "personalBurden");
   const partir = r.contextAnswers.find((a) => a.id === "wantToLeave");
-  // Les trois jauges : le travail prend la famille la plus lourde ; ta fatigue, épuisement et repos ; les impacts, le signe le plus net.
+  // Les trois jauges : le travail prend la famille la plus lourde ; ta fatigue, épuisement et repos ; ce que ça change, le signe le plus net.
   const ABSURDE_DANS_JAUGE = true; // choix proposé à David : l'absurde est une famille du travail comme les autres
   const tireListe = [["la charge", nD], ["le manque d'aide", nManque], ["l'effort sans retour", Math.min(nEffort, 3 - nRetour)],
     ...(ABSURDE_DANS_JAUGE && nAbsurde !== null ? [["l'absurde", nAbsurde]] : [])];
@@ -456,7 +456,7 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
   const rpsLecture = violences
     ? "Tu déclares des humiliations ou des violences. Elles se traitent pour elles-mêmes, même si ta fatigue reste basse : cherche les faits datés et un interlocuteur sûr."
     : exposeSansUsure
-      ? "Ton travail t’expose (jauge du travail lourde), même si tu tiens encore (fatigue et impacts bas). On n’attend pas d’être usé·e pour changer le travail."
+      ? "Ton travail t’expose (jauge du travail lourde), même si tu tiens encore (ta fatigue et ce que ça change restent bas). On n’attend pas d’être usé·e pour changer le travail."
       : famillesAllumees.length
         ? `Familles de risques qui ressortent dans tes réponses : ${famillesAllumees.map((k) => rpsFamilles[k - 1].nom.toLowerCase()).join(", ")}. Ce sont des pistes à vérifier avec des faits, pas un diagnostic.`
         : "Aucune famille ne ressort nettement dans tes réponses, ce qui n’exclut pas une exposition que le questionnaire ne voit pas.";
