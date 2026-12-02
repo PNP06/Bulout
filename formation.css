@@ -436,3 +436,13 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
 .memoire-retour-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .memoire-retour .memoire-retour-note { font-size: 13.5px; color: var(--muted); }
 @media print { .memoire-retour, .memoire-ctrl { display: none !important; } }
+
+/* « Quatre approches, une seule personne » : les mots de chaque modèle, traduits et appliqués à Sam. */
+.fo-modele-auteur { font-size: 14px !important; color: var(--muted); }
+.fo-termes { background: var(--creme, #f6efe2); border-radius: 12px; padding: 12px 14px; }
+.fo-termes .fo-label { margin: 0 0 6px; }
+.fo-termes dl { margin: 0; display: grid; gap: 10px; }
+.fo-termes dt { font: 700 15px/1.3 var(--title); color: var(--sapin); }
+.fo-termes dd { margin: 2px 0 0; font-size: 14.5px; line-height: 1.45; }
+.fo-terme-sam { display: block; margin-top: 2px; color: var(--orange-ink, #b4512b); }
+.fo-modele-ref { display: block; margin-top: 4px; font: 600 12.5px/1.35 var(--body, inherit); color: var(--muted); }

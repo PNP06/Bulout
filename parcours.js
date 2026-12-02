@@ -205,12 +205,14 @@ function resumeModelesPage() {
     <p class="fo-lead">Tu connais maintenant les quatre approches. Mets Sam au centre : chacune lui pose une question différente, et chacune apprend sur lui <b>quelque chose que les autres ne voient pas</b>.</p>
     <h2 id="resume-modeles" class="fo-h">Sam au centre</h2>
     <figure class="fo-fig">${quatreApproches(true, synthese.modeles)}<figcaption>À droite, ce que Sam vit : sa récupération et les trois signes. À gauche, ce que son travail lui fait porter : la balance demandes-aides et l’échange donner-recevoir. Sur ton schéma, c’est le même partage : <b>on agit à gauche, sur le travail ; on suit à droite ce que ça fait</b>.</figcaption></figure>
-    <div class="fo-modeles">${synthese.modeles.map((m, k) => `<section class="fo-modele"><p class="fo-modele-nom">Approche ${k + 1} · ${chapitres[m.chap].court} · ${m.image.toLowerCase()}</p><h3>${m.question}</h3><p><b>Chez Sam :</b> ${m.sam}</p><p class="fo-modele-agir"><b>Pour agir :</b> ${m.agir}</p><a href="${ancre(m.chap)}">Relire le chapitre ${m.chap + 1}</a></section>`).join("")}</div>
+    <div class="fo-modeles fo-modeles-courts">${synthese.modeles.map((m, k) => `<section class="fo-modele"><p class="fo-modele-nom">Approche ${k + 1} · ${chapitres[m.chap].court}${chapitres[m.chap].court.toLowerCase() === m.image.toLowerCase() ? "" : ` · ${m.image.toLowerCase()}`}</p><p class="fo-modele-auteur">Le modèle : <b>${m.nom}</b></p><h3>${m.question}</h3>
+      <div class="fo-termes"><p class="fo-label">Les mots du modèle, chez Sam</p><dl>${m.termes.map(([terme, clair, chezSam]) => `<div><dt>${terme}</dt><dd>${clair}<span class="fo-terme-sam"><b>Sam :</b> ${chezSam}</span></dd></div>`).join("")}</dl></div>
+      <p class="fo-modele-agir"><b>Pour agir :</b> ${m.agir}</p><a href="${ancre(m.chap)}">Relire le chapitre ${m.chap + 1}</a></section>`).join("")}</div>
     <h2 id="resume-cas" class="fo-h">Le même cas, quatre décisions possibles</h2>
     <article class="fo-exemple"><h3>Sam, trois mois après le départ de Marc</h3><p>${synthese.casCommun.situation}</p></article>
     <div class="fo-table fo-modeles-comparaison"><table><caption>Chaque approche voit autre chose, et propose une autre action</caption>
-      <thead><tr><th scope="col">Approche</th><th scope="col">Ce qu’elle voit chez Sam</th><th scope="col">Ce qu’elle ne dit pas</th><th scope="col">Une décision possible</th></tr></thead>
-      <tbody>${synthese.casCommun.lectures.map(x => `<tr><th scope="row">${x.modele}</th><td>${x.observe}</td><td>${x.neDitPas}</td><td><b>${x.action}</b></td></tr>`).join("")}</tbody>
+      <thead><tr><th scope="col">Approche</th><th scope="col">Ce que cette approche voit chez Sam</th><th scope="col">Ce que cette approche ne dit pas</th><th scope="col">Une décision possible</th></tr></thead>
+      <tbody>${synthese.casCommun.lectures.map((x, k) => `<tr><th scope="row">${x.modele}<small class="fo-modele-ref">${synthese.modeles[k].nom} · ${synthese.modeles[k].mots}</small></th><td>${x.observe}</td><td>${x.neDitPas}</td><td><b>${x.action}</b></td></tr>`).join("")}</tbody>
     </table></div>
     <p class="fo-synthese-principe">${synthese.casCommun.conclusion}</p>
     <p>Le chapitre suivant ajoute une troisième source d’usure venue du travail, à côté des deux pesées : <b>l’absurde</b>.</p>
