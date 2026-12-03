@@ -890,7 +890,7 @@ test("la formation conserve trois modèles principaux et explique leur origine e
     assert.doesNotMatch(prose,/<b>Limite<\/b>/,`Chapitre ${i+1} : limite restée dans le texte`);
     assert.match(prose,/Comment (l'utiliser|l'appliquer)|Comment l'appliquer/i,`Chapitre ${i+1} : fonctionnement absent`);
     assert.match(prose,/Maslach|Demerouti|Siegrist/i,`Chapitre ${i+1} : origine absente`);
-    assert.ok(c.duree>=8,`Chapitre ${i+1} devrait annoncer plus de lecture`);
+    assert.ok(c.blocs.length>=8,`Chapitre ${i+1} : chapitre complet trop court`);
   }
   const jdr=chapitres[2];
   assert.ok(jdr.blocs.some(x=>x.t==="p" && /Hobfoll/.test(x.html)));
@@ -906,8 +906,9 @@ test("la synthèse compare les quatre modèles sur les mêmes faits et ne crée 
     assert.ok(x.observe.length>20 && x.neDitPas.length>15 && x.action.length>25);
   }
   const complements=synthese.complements;
-  assert.equal(complements.length,3);
-  for(const name of ["Hobfoll","Gollac","Clot"]) {
+  // Clot (la qualité empêchée) est expliqué dans le chapitre de l'absurde depuis le 2026-12-03.
+  assert.equal(complements.length,2);
+  for(const name of ["Hobfoll","Gollac"]) {
     const m=complements.find(x=>x.nom.includes(name));
     assert.ok(m,`Cadre complémentaire absent : ${name}`);
     assert.match(m.limite,/pas|aucun|non|ne /i);
@@ -1237,4 +1238,28 @@ test("livraison 2026-12 : avec une alerte, la page 1 ne répète pas le feu sous
 
 test("livraison 2026-12 : on parle « du salaire », pas « de le salaire »", () => {
   assert.doesNotMatch(read("rapport.js"), /parler de \$\{liste\(manqueRetour\)\}/);
+});
+
+test("remarques de formation (2026-12-03) : qualité empêchée, six familles, temps de lecture, conseil", async () => {
+  const { chapitres, synthese, introduction, SIX_FAMILLES, motsDuChapitre } = await import(path.join(ROOT, "formation-contenu.js"));
+  const absurde = chapitres[4], rps = chapitres[7];
+  // La qualité empêchée a sa section dans l'absurde, et l'encart Clot n'est plus relégué à la synthèse.
+  assert.ok(absurde.blocs.some(b => b.t === "h" && /qualité empêchée/.test(b.texte)));
+  assert.match(absurde.encart.html, /qualité empêchée/);
+  assert.match(JSON.stringify(absurde.blocs), /Sam bâcle|relances (clients )?bâclées|relances copiées-collées/);
+  assert.ok(!synthese.complements.some(x => /Clot/.test(x.nom)));
+  // Les six familles sont présentées dans le parcours court et en fiches dans le chapitre complet.
+  assert.equal(SIX_FAMILLES.length, 6);
+  for (const f of SIX_FAMILLES) assert.equal(f.length, 6);
+  assert.ok(rps.encart.familles);
+  assert.ok(rps.blocs.some(b => b.t === "familles"));
+  // Temps de lecture calculé sur le texte (250 mots/min), et plus écrit à la main.
+  for (const c of chapitres) assert.equal(c.duree, Math.max(2, Math.ceil(motsDuChapitre(c) / 250)));
+  assert.ok(chapitres[1].duree < 8 && chapitres[3].duree < 8);
+  // L'introduction conseille les chapitres complets, l'absurde en tête.
+  assert.match(introduction.conseil, /chapitres complets/);
+  assert.match(introduction.conseil, /absurde/);
+  const js = read("parcours.js");
+  assert.match(js, /fo-pager fo-pager-chap/);
+  assert.match(js, /<details class="fo-pause">/);
 });

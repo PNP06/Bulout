@@ -446,3 +446,44 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
 .fo-termes dd { margin: 2px 0 0; font-size: 14.5px; line-height: 1.45; }
 .fo-terme-sam { display: block; margin-top: 2px; color: var(--orange-ink, #b4512b); }
 .fo-modele-ref { display: block; margin-top: 4px; font: 600 12.5px/1.35 var(--body, inherit); color: var(--muted); }
+
+/* ── Remarques de formation (2026-12-03) ── */
+/* Le conseil de l'introduction : lire les chapitres complets. */
+.fo-conseil { background: var(--creme); border-left: 5px solid var(--anis-ink, var(--sapin-mid)); border-radius: 12px; padding: 14px 18px; margin: 14px 0; }
+.fo-conseil p { margin: 0; }
+.fo-conseil .fo-label { margin-bottom: 6px; }
+/* Un mot à comprendre, dans le parcours court. */
+.fo-encart { background: var(--card); border: 1px solid var(--line-soft); border-left: 5px solid var(--orange); border-radius: 14px; padding: 14px 18px; margin-top: 14px; }
+.fo-encart p { margin: 6px 0 0; }
+.fo-familles-court { margin: 8px 0 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.fo-familles-court li::marker { font-weight: 700; color: var(--sapin); }
+/* Les six familles, en fiches, dans le chapitre complet. */
+.fo-familles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.fo-famille { background: var(--card); border: 1px solid var(--line-soft); border-radius: 16px; padding: 16px 18px; }
+.fo-famille h3 { margin: 0; font-size: 18px; display: flex; gap: 10px; align-items: center; }
+.fo-famille-n { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sapin); color: #fff; font: 700 14px/1 var(--title); }
+.fo-famille-ligne { margin: 6px 0 10px; font-weight: 600; color: var(--sapin); }
+.fo-famille dl { margin: 0; display: grid; gap: 8px; }
+.fo-famille dt { font: 700 11.5px/1.2 var(--title); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.fo-famille dd { margin: 2px 0 0; font-size: 15px; }
+@media (max-width: 720px) { .fo-familles { grid-template-columns: minmax(0, 1fr); } }
+/* Fin de chapitre : une seule action principale, le reste en retrait. */
+.fo-suite { background: none; padding: 0; margin: 18px 0 0; font-size: 17px; color: var(--fg); }
+.fo-pager-chap { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.fo-pager-chap .fo-pager-prev { border-color: var(--line-soft); background: transparent; }
+.fo-pager-chap .fo-pager-prev b { font-size: 15px; font-weight: 600; }
+.fo-pager-chap .fo-pager-next { background: var(--sapin) !important; border-color: var(--sapin) !important; color: #fff; }
+.fo-pager-chap .fo-pager-next small { color: var(--anis); }
+.fo-pager-chap .fo-pager-next b { font-size: 19px; color: #fff; }
+.fo-pager-chap .fo-pager-next:hover { background: var(--sapin-mid, #1d5a4a) !important; }
+@media (max-width: 860px) { .fo-pager-chap { grid-template-columns: 1fr; } .fo-pager-chap .fo-pager-next { order: -1; } }
+details.fo-pause { display: block; background: none; border: 0; padding: 0; margin-top: 4px; font-size: 14px; }
+details.fo-pause > summary { cursor: pointer; color: var(--muted); list-style: none; }
+details.fo-pause > summary::-webkit-details-marker { display: none; }
+details.fo-pause > summary span { text-decoration: underline; text-underline-offset: 3px; margin-left: 4px; }
+details.fo-pause[open] { display: grid; gap: 10px; justify-items: start; }
+details.fo-pause p { margin: 0; }
+details.fo-pause .memoire-ctrl { grid-auto-flow: column; justify-content: start; gap: 6px 18px; }
+@media (max-width: 640px) { details.fo-pause .memoire-ctrl { grid-auto-flow: row; } }
+/* Sur téléphone, un tableau du chapitre complet (min-width 560px) élargissait toute la page : il défile seul dans son cadre. */
+.fo-page > * { min-width: 0; }

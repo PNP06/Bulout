@@ -1,5 +1,5 @@
 import { illustrations, schemaRapport, quatreApproches, COUVERTURE } from "./formation-illustrations.js";
-import { chapitres, examen, introduction, synthese, temps } from "./formation-contenu.js";
+import { chapitres, examen, introduction, synthese, temps, SIX_FAMILLES } from "./formation-contenu.js";
 import { dateLocale, dessiner, exporterPNG, lireDiplome } from "./diplome.js";
 import { stockageDisponible, sauvegardeActive, choisirSauvegarde, effacerMemoire, ecrireMemoire, lireMemoire, resumer, adresseReprise, sansAlertes } from "./memoire.js";
 
@@ -92,6 +92,11 @@ function cadre(actif, contenu, titres = []) {
     <p class="fo-avert">Cette formation est une synthèse pédagogique. Elle ne remplace ni un avis médical, ni un avis juridique. Les exemples servent à apprendre à raisonner, pas à juger des personnes.</p></article>${dansLaPage(titres)}</div>`;
 }
 
+// Les six familles de risques : en une ligne (parcours court), ou en fiches (chapitre complet).
+const famillesCourt = () => `<ol class="fo-familles-court">${SIX_FAMILLES.map(([nom, ligne]) => `<li><b>${nom}</b> · ${ligne}</li>`).join("")}</ol>`;
+const famillesFiches = () => `<div class="fo-familles">${SIX_FAMILLES.map(([nom, ligne, recouvre, signes, sam, levier], k) => `<article class="fo-famille"><h3><span class="fo-famille-n">${k + 1}</span>${nom}</h3><p class="fo-famille-ligne">${ligne}</p><dl><div><dt>Ce que ça recouvre</dt><dd>${recouvre}</dd></div><div><dt>Ça ressemble à</dt><dd>${signes}</dd></div><div><dt>Chez Sam</dt><dd>${sam}</dd></div><div><dt>Ce qui la fait baisser</dt><dd>${levier}</dd></div></dl></article>`).join("")}</div>`;
+const encartHTML = e => e ? `<aside class="fo-encart"><p class="fo-label">${e.titre}</p>${e.familles ? famillesCourt() + `<p class="fo-note">Chacune est détaillée, avec des exemples et des leviers, dans le chapitre complet ci-dessous.</p>` : e.html}</aside>` : "";
+
 // ───────── Blocs de contenu
 function bloc(b, titres) {
   switch (b.t) {
@@ -111,6 +116,7 @@ function bloc(b, titres) {
     case "details": return `<details class="fo-details"><summary>${b.titre}</summary>${b.html}</details>`;
     case "trames": return `<div class="fo-trames"><p class="fo-label">${b.titre}</p>${b.items.map(([k, v]) => `<div class="fo-trame"><h3>${k}</h3><p>${v}</p>${b.sansCopie ? "" : '<button type="button" class="fo-copier" data-copier>Copier</button>'}</div>`).join("")}</div>`;
     case "portes": return `<div class="fo-portes">${b.items.map(([k, qui, quand]) => `<div><h3>${k}</h3><p class="fo-qui">${qui}</p><p>${quand}</p></div>`).join("")}</div>`;
+    case "familles": return famillesFiches();
     case "urgence": return `<p class="fo-urgence">${b.html}</p>`;
     case "spirale": return `<figure class="fo-spirale"><figcaption class="fo-label">${b.titre}</figcaption><ol>${b.items.map(([fait, effet, cote]) => `<li class="${cote}"><b>${fait}</b><span>${effet}</span><i>${cote === "aide" ? "− aide" : "+ demande"}</i></li>`).join("")}</ol><p>${b.fin}</p></figure>`;
     case "couverture": return `<div class="fo-table fo-couverture"><table><caption>Les six familles, et où Bull-Out les regarde</caption><thead><tr><th scope="col">Famille</th><th scope="col">Dans ton schéma et tes questions</th><th scope="col">Regard</th><th scope="col">Ce qui reste dans l’ombre</th></tr></thead><tbody>${COUVERTURE.map(([n, nom, quoi, ou, k, ombre]) => `<tr><th scope="row"><span class="fo-pastille">${n}</span><b>${nom}</b><small>${quoi}</small></th><td>${ou}</td><td><span class="fo-regard" aria-label="${["", "regard rapide", "regard partiel", "regard large"][k]}">${[1, 2, 3].map(j => `<i class="${j <= k ? "on" : ""}"></i>`).join("")}</span><small>${["", "rapide", "partiel", "large"][k]}</small></td><td>${ombre}</td></tr>`).join("")}</tbody></table></div>`;
@@ -128,6 +134,7 @@ function intro() {
     <aside class="fo-objectif"><p class="fo-label">Objectif</p><p>${introduction.objectif}</p></aside>
     <section class="fo-carton"><h2 id="s-pourquoi" class="fo-h">Pourquoi une formation avant le test ?</h2>${introduction.pourquoi.map(x => `<p>${x}</p>`).join("")}
       <ul class="fo-contrat">${introduction.contrat.map(x => `<li>${x}</li>`).join("")}</ul>
+      <aside class="fo-conseil"><p class="fo-label">Notre conseil</p><p>${introduction.conseil}</p></aside>
       <div class="fo-cta">${reprendre}${choixFichier("Reprendre un fichier")}</div>${statut}</section>
     <h2 id="s-modeles" class="fo-h">Quatre approches pour regarder le burn-out</h2>
     <p>Commençons par le mot. L’OMS, dans sa classification internationale (<b>CIM-11</b>, en vigueur depuis 2022), décrit le burn-out comme un <b>syndrome dû à un stress chronique au travail qui n’a pas été géré avec succès</b>. Ce n’est pas une maladie : c’est un phénomène lié au travail, avec trois signes, l’épuisement, la distance mentale et la baisse d’efficacité.</p>
@@ -140,7 +147,7 @@ function intro() {
     <h2 id="s-essentiel" class="fo-h-label">Avant de lire : l’essentiel en ${nb(introduction.essentiel.length)} idées</h2>
     <ol class="fo-essentiel">${introduction.essentiel.map((x, i) => `<li><span class="fo-ess-n">${String(i + 1).padStart(2, "0")}</span><p>${x}</p><a href="${ancre(i)}">Lire le chapitre ${i + 1}</a></li>`).join("")}</ol>
     <h2 id="s-programme" class="fo-h-label">Le programme</h2>
-    ${temps.map((tp, k) => `<div class="fo-temps"><p class="fo-label">${tp}</p><ol>${chapitres.map((c, i) => c.temps === k ? `<li><a href="${ancre(i)}"><span class="fo-num">${acquis.has(i) ? "✓" : String(i + 1).padStart(2, "0")}</span><span><b>${c.titre}</b><small>${c.savoir[0]} Environ ${c.duree} minutes.</small></span></a></li>` : "").join("")}</ol></div>`).join("")}
+    ${temps.map((tp, k) => `<div class="fo-temps"><p class="fo-label">${tp}</p><ol>${chapitres.map((c, i) => c.temps === k ? `<li><a href="${ancre(i)}"><span class="fo-num">${acquis.has(i) ? "✓" : String(i + 1).padStart(2, "0")}</span><span><b>${c.titre}</b><small>${c.savoir[0]} Chapitre complet : environ ${c.duree} minutes.</small></span></a></li>` : "").join("")}</ol></div>`).join("")}
     <div class="fo-pager"><span></span><a class="fo-pager-next" href="${ancre(0)}"><small>Commencer →</small><b>1 · ${chapitres[0].court}</b></a></div>`;
   return cadre("#formation", contenu, [["s-pourquoi", "Pourquoi une formation ?"], ["s-modeles", "Quatre approches"], ["s-essentiel", `L’essentiel en ${nb(introduction.essentiel.length)} idées`], ["s-programme", "Le programme"]]);
 }
@@ -170,10 +177,10 @@ function chapitre(i) {
   const apres = i === 3 ? `<a class="fo-pager-next" href="#modeles-resume"><small>Étape suivante →</small><b>Les quatre approches, ensemble</b></a>` : i + 1 < chapitres.length ? `<a class="fo-pager-next" href="${ancre(i + 1)}"><small>Chapitre suivant →</small><b>${i + 2} · ${chapitres[i + 1].court}</b></a>` : `<a class="fo-pager-next" href="#synthese"><small>Pour finir →</small><b>La synthèse</b></a>`;
   const contenu = `
     <p class="fo-temps-k">${temps[c.temps]}</p>
-    <header class="fo-chap-tete"><span class="fo-chap-n">${String(i + 1).padStart(2, "0")}</span><div><p class="fo-chap-meta">Chapitre ${i + 1} sur ${chapitres.length} · trois minutes, puis le chapitre complet si tu veux (environ ${c.duree} minutes)</p><h1 tabindex="-1">${c.titre}</h1>${c.approche ? `<p class="fo-approche"><b>Approche ${c.approche.n} sur 4</b> · ${c.approche.nom} · ${c.approche.image}</p>` : ""}</div></header>
+    <header class="fo-chap-tete"><span class="fo-chap-n">${String(i + 1).padStart(2, "0")}</span><div><p class="fo-chap-meta">Chapitre ${i + 1} sur ${chapitres.length} · trois minutes, puis le chapitre complet, conseillé (environ ${c.duree} minutes)</p><h1 tabindex="-1">${c.titre}</h1>${c.approche ? `<p class="fo-approche"><b>Approche ${c.approche.n} sur 4</b> · ${c.approche.nom} · ${c.approche.image}</p>` : ""}</div></header>
     <aside class="fo-arrive"><p class="fo-label">Tu arrives peut-être avec</p><p>${c.arrive}</p></aside>
     <section class="fo-court" aria-labelledby="s-essentiel-ch"><h2 id="s-essentiel-ch" class="fo-h">L’essentiel en une minute</h2>
-      <p class="fo-court-txt">${c.retenir}</p>${fig ? `<figure class="fo-fig">${fig.svg || illustrations[fig.ill]}<figcaption>${fig.cap}</figcaption></figure>` : ""}</section>
+      <p class="fo-court-txt">${c.retenir}</p>${encartHTML(c.encart)}${fig ? `<figure class="fo-fig">${fig.svg || illustrations[fig.ill]}<figcaption>${fig.cap}</figcaption></figure>` : ""}</section>
     ${exerciceHTML(i)}
     <section id="s-retenir-ch" class="fo-synth" aria-labelledby="s-retenir-ch-t" ${acquis.has(i) ? "" : "hidden"}>
       <p class="fo-label">Chapitre ${i + 1} terminé</p><h2 id="s-retenir-ch-t" class="fo-h" tabindex="-1">Les trois idées à retenir</h2>
@@ -182,17 +189,17 @@ function chapitre(i) {
       <aside class="fo-piece" aria-label="Le schéma de ton rapport"><figure class="fo-piece-fig">${schemaRapport(i)}<figcaption>Exemple fictif : Sam. En anis, ce que ce chapitre ajoute ; en pointillés, ce qui viendra. <b>La couleur dit l’effet pour Sam, jamais si le chiffre est haut</b> : vert, ça protège ; orange, ça use.</figcaption></figure><div><p class="fo-label">Le schéma de ton rapport · chapitre ${i + 1} sur ${chapitres.length}</p><p>${SCHEMA_TEXTE[i]}</p><p class="fo-piece-ou"><b>${c.piece.nom}</b> · ${c.piece.texte} Dans ton rapport : ${c.piece.rapport}</p></div></aside>
       <details class="fo-details fo-toi"><summary>Et toi ?</summary><p>${c.toi}</p><p class="fo-note">Rien à écrire, rien n’est enregistré.</p></details>
     </section>
-    <details id="s-complet" class="fo-details fo-complet"><summary>Le chapitre complet, version longue <small>lecture facultative · environ ${c.duree} minutes</small></summary>
-      <p class="fo-note">Tout le chapitre, tel qu’avant : les explications, les exemples, les idées reçues et les pièges de raisonnement. Rien n’est perdu.</p>
+    <details id="s-complet" class="fo-details fo-complet"><summary>Le chapitre complet, version longue <small>conseillé · environ ${c.duree} minutes de lecture</small></summary>
+      <p class="fo-note">Les explications, les exemples, les idées reçues et les pièges de raisonnement. C’est là que le chapitre prend toute sa profondeur.</p>
       <section class="fo-savoir"><p class="fo-label">Ce que tu sauras faire</p><ul>${c.savoir.map(s => `<li>${s}</li>`).join("")}</ul></section>
       ${corps}
       <details id="s-plusloin" class="fo-details fo-plusloin" open><summary>Pour aller plus loin : ${c.plusLoin.titre}</summary>${c.plusLoin.html}</details>
+      ${c.methode ? `<details class="fo-details fo-methode"><summary>Côté méthode : ce que Bull-Out reprend de ce chapitre, et ses limites</summary><ul>${c.methode.map(m => `<li>${m}</li>`).join("")}</ul><p><a href="methode.html">Toute la méthode et ses limites</a></p></details>` : ""}
+      <details class="fo-sources"><summary>Sources de ce chapitre</summary><ul>${c.sources.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${t} ↗</a></li>`).join("")}</ul></details>
     </details>
-    ${c.methode ? `<details class="fo-details fo-methode"><summary>Côté méthode : ce que Bull-Out reprend de ce chapitre, et ses limites</summary><ul>${c.methode.map(m => `<li>${m}</li>`).join("")}</ul><p><a href="methode.html">Toute la méthode et ses limites</a></p></details>` : ""}
-    <details class="fo-sources"><summary>Sources de ce chapitre</summary><ul>${c.sources.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${t} ↗</a></li>`).join("")}</ul></details>
-    <div class="fo-pause"><p>Tu peux t’arrêter ici. ${stockage && sauvegardeActive(stockage) ? "Ta progression est gardée dans ce navigateur : en revenant sur cet appareil, tu reprends ici. " : ""}Pour reprendre sur un autre appareil, « Enregistrer ma progression » télécharge un petit fichier.</p>${garder}${memoireHTML()}${statut}</div>
     <p class="fo-suite">${c.suite}</p>
-    <nav class="fo-pager" aria-label="Chapitres">${avant}${apres}</nav>`;
+    <nav class="fo-pager fo-pager-chap" aria-label="Chapitres">${avant}${apres}</nav>
+    <details class="fo-pause"><summary>Tu peux t’arrêter ici${stockage && sauvegardeActive(stockage) ? " : ta progression est gardée dans ce navigateur" : ""}. <span>Options de sauvegarde</span></summary><p>Pour reprendre sur un autre appareil, « Enregistrer ma progression » télécharge un petit fichier.</p>${garder}${memoireHTML()}${statut}</details>`;
   return cadre(ancre(i), contenu, titres);
 }
 
@@ -241,7 +248,7 @@ function quiz() {
 }
 
 function synthesePage() {
-  const titres = [["s-modeles", "Sam au centre"], ["s-schema", "Le schéma complet"], ["s-clefs", "Les idées clefs"], ["s-complements", "Trois éclairages en plus"], ["dossier-titre", "Ton dossier"], ["s-plusloin", "Pour aller plus loin"]];
+  const titres = [["s-modeles", "Sam au centre"], ["s-schema", "Le schéma complet"], ["s-clefs", "Les idées clefs"], ["s-complements", `${Nb(synthese.complements.length)} éclairages en plus`], ["dossier-titre", "Ton dossier"], ["s-plusloin", "Pour aller plus loin"]];
   const dernier = chapitres.length - 1;
   const contenu = `
     <p class="fo-pill">Synthèse · avant le test final</p>
@@ -256,7 +263,7 @@ function synthesePage() {
     ${troisPhrases}
     <h2 id="s-clefs" class="fo-h">Les ${nb(synthese.clefs.length)} idées clefs, une par chapitre</h2>
     <ol class="fo-clefs fo-clefs-grille">${synthese.clefs.map(([phrase, detail, i]) => `<li><span class="fo-clef-n">${String(i + 1).padStart(2, "0")}</span><div><p class="fo-clef-p">${phrase}</p><p>${detail}</p><a href="${ancre(i)}">${chapitres[i].court}</a></div></li>`).join("")}</ol>
-    <h2 id="s-complements" class="fo-h">Trois éclairages en plus</h2>
+    <h2 id="s-complements" class="fo-h">${Nb(synthese.complements.length)} éclairages en plus</h2>
     <div class="fo-complements">${synthese.complements.map(x => `<article class="fo-complement"><h3>${x.nom}</h3><p class="fo-complement-role">${x.role}</p><p>${x.principe}</p><p><b>Chez Sam :</b> ${x.exemple}</p></article>`).join("")}</div>
     <details class="fo-details fo-methode"><summary>Côté méthode : ce que ces approches ne permettent pas</summary><ul><li>${synthese.casCommun.conclusion}</li>${synthese.complements.map(x => `<li><b>${x.nom} :</b> ${x.limite}</li>`).join("")}</ul><p><a href="methode.html">Toute la méthode et ses limites</a></p></details>
     ${dossierHTML("Ton dossier récapitulatif est prêt")}
