@@ -18,11 +18,12 @@ export const introduction = {
     "Tu suivras Sam, 38 ans, coordinateur logistique dans une PME. Sa semaine se dégrade, puis son mois. Chaque chapitre éclaire une partie de son histoire, et une partie de ton futur rapport. Nadia, sa manager, est aussi là : ce qui se joue côté management concerne tout le monde, pas seulement les managers.",
   ],
   contrat: [
-    "<b>Onze chapitres courts</b> : l’essentiel en une minute, trois situations à résoudre, trois idées à retenir. Environ trois minutes chacun. Le chapitre complet reste là, replié, si tu veux aller plus loin. Puis une synthèse, et un test final qui te donne ton diplôme : c’est lui qui ouvre le questionnaire.",
+    "<b>Onze chapitres, en deux temps</b> : d’abord l’essentiel en une minute, trois situations à résoudre, trois idées à retenir (environ trois minutes). Puis le chapitre complet, replié juste en dessous. Enfin une synthèse, et un test final qui te donne ton diplôme : c’est lui qui ouvre le questionnaire.",
     "<b>En plusieurs fois, si tu veux.</b> Rien n’est gardé sur ce site : « Enregistrer ma progression » télécharge un petit fichier, « Reprendre un fichier » te ramène où tu en étais.",
     "<b>Des sources à chaque chapitre</b>. Les limites des modèles sont rangées à part, dans « Côté méthode », pour ne pas casser la lecture.",
     "<b>Un dossier récapitulatif à garder.</b> Après la synthèse, tu télécharges ton dossier stagiaire : toutes les notions et toutes les actions possibles, en quelques pages illustrées. Inutile de prendre des notes.",
   ],
+  conseil: "Le parcours court suffit pour obtenir ton diplôme. Mais <b>lis les chapitres complets</b> : c’est là que sont les exemples, les idées reçues et les pièges, et ce sont eux qui rendent ton rapport vraiment lisible. Compte de trois minutes à une dizaine pour chacun, en plusieurs fois si tu veux. Si tu ne dois en lire que deux : <b>l’absurde</b> (chapitre 5), le plus surprenant, où l’on comprend la qualité empêchée, et <b>les six familles de risques</b> (chapitre 8).",
   essentiel: [
     "L’intensité de la fatigue ne suffit pas : sa durée, sa trajectoire et ce que le repos te rend aident à comprendre la situation.",
     "Le burn-out a trois signes : l’épuisement, la distance mentale et la baisse d’efficacité. La fatigue n’est que le premier.",
@@ -45,7 +46,6 @@ export const chapitres = [
     court: "La récupération",
     titre: "La récupération : ce que le repos te rend",
     approche: { n: 1, nom: "Effort-récupération", image: "la boucle", question: "Le repos répare-t-il encore la fatigue ?" },
-    duree: 5,
     savoir: [
       "Distinguer une fatigue qui passe d’une usure qui s’installe, avec un critère simple : ce que le repos te rend.",
       "Dire ce que l’Organisation mondiale de la santé appelle burn-out, et ce qu’elle n’appelle pas ainsi.",
@@ -140,7 +140,6 @@ export const chapitres = [
     court: "Les trois signes",
     titre: "Les trois signes : s’épuiser, se détacher, douter de soi",
     approche: { n: 2, nom: "Maslach", image: "les trois signes", question: "Qu’est-ce que l’usure change chez la personne ?" },
-    duree: 8,
     savoir: [
       "Reconnaître les trois signes décrits par Christina Maslach, et pourquoi la fatigue n’est que le premier.",
       "Comprendre pourquoi le cynisme peut être une protection, et la baisse d’efficacité une conséquence plutôt qu’une incompétence.",
@@ -235,7 +234,6 @@ export const chapitres = [
     court: "Demandes et aides",
     titre: "Demandes et aides : ton travail t’aide-t-il assez ?",
     approche: { n: 3, nom: "Exigences-ressources (JD-R)", image: "la balance", question: "Ce que le travail demande pèse-t-il plus que ce qui aide à le faire ?" },
-    duree: 9,
     savoir: [
       "Classer ce qui se passe au travail en exigences et en ressources.",
       "Expliquer pourquoi la même charge peut être tenable pour l’un et usante pour l’autre.",
@@ -347,7 +345,6 @@ export const chapitres = [
     court: "Donner et recevoir",
     titre: "Donner et recevoir : ce que tu donnes est-il payé ?",
     approche: { n: 4, nom: "Effort-récompense (Siegrist)", image: "l’échange", question: "Ce que tu reçois est-il à la hauteur de ce que tu donnes ?" },
-    duree: 8,
     savoir: [
       "Repérer un déséquilibre entre l’effort fourni et ce qu’on reçoit en retour : salaire, estime, perspectives, sécurité.",
       "Reconnaître le surengagement, et comprendre pourquoi il rend le problème invisible.",
@@ -431,7 +428,7 @@ export const chapitres = [
     ],
     nechange: "Aimer son travail ne protège pas de l’usure. Ce n’est pas un défaut d’en faire beaucoup : c’est une information sur ce que le poste demande vraiment.",
     piece: { nom: "Ce que tu donnes est-il payé ?", texte: "Ton rapport pèse ce que tu donnes contre ce que tu reçois (estime, équité, salaire, avenir), et regarde si tu es trop investi·e (dire non, vouloir prouver).", rapport: "page 1, dans la jauge « Ton travail », le thème « Le retour sur tes efforts » ; puis la partie 1.2, avec la seconde pesée et ce qui dit si tu es trop investi·e." },
-    suite: "Donner beaucoup pour peu, c’est déjà lourd. Donner beaucoup pour rien, c’est pire : le chapitre suivant parle de l’absurde.",
+    suite: "Donner beaucoup pour peu, c’est déjà lourd. Donner beaucoup pour rien, c’est pire : ce sera le chapitre sur l’absurde. Avant, une pause pour voir les quatre approches ensemble, autour de Sam.",
   },
 
   // ───────────────────────────── 5
@@ -439,7 +436,6 @@ export const chapitres = [
     temps: 1,
     court: "Le piège du « c’est perso »",
     titre: "Le piège du « c’est perso »",
-    duree: 6,
     savoir: [
       "Faire la différence entre un facteur qui rend plus vulnérable et une cause qui dispenserait d’agir.",
       "Remplacer les phrases réflexes (« il est fragile », « personne d’autre ne se plaint ») par des questions sur le travail.",
@@ -525,7 +521,6 @@ export const chapitres = [
     temps: 1,
     court: "Ce que valent les mesures",
     titre: "Cortisol, questionnaires, scores : ce que valent les mesures",
-    duree: 5,
     savoir: [
       "Expliquer pourquoi aucun dosage (cortisol, dopamine…) ne diagnostique un burn-out.",
       "Lire un score comme un point de départ : deux personnes peuvent avoir le même total pour des raisons opposées.",
@@ -608,7 +603,6 @@ export const chapitres = [
     temps: 2,
     court: "Agir sur le travail",
     titre: "Agir sur le travail réel : retirer, reporter, simplifier",
-    duree: 7,
     savoir: [
       "Transformer « fais au mieux » en une décision : retirer, reporter ou simplifier.",
       "Repérer les signaux faibles, individuels et collectifs, et noter les décisions : le travail, jamais la santé.",
@@ -709,7 +703,6 @@ export const chapitres = [
     temps: 2,
     court: "Ce que dit la loi",
     titre: "Ce que dit la loi, et comment se protéger",
-    duree: 8,
     savoir: [
       "Dire ce que la loi exige vraiment de l’employeur, et ce qu’elle attend de chaque salarié, manager compris.",
       "Savoir ce que risquent l’employeur et le manager, et comment chacun se protège : par l’action, et par la trace de l’action.",
@@ -814,7 +807,6 @@ export const chapitres = [
     temps: 2,
     court: "À qui en parler",
     titre: "À qui en parler, et comment",
-    duree: 6,
     savoir: [
       "Choisir la bonne porte selon le besoin : soin, aménagement, arbitrage ou protection.",
       "Préparer une reprise après un arrêt, sans revenir dans exactement le même travail.",
@@ -1004,7 +996,6 @@ export const synthese = {
   complements: [
     { nom:"Hobfoll · COR (1989)", role:"Pourquoi la situation peut s'aggraver par étapes", principe:"<b>Perdre une ressource peut entraîner d'autres pertes.</b> Le relais disparaît, les heures s'allongent, la récupération se réduit et les erreurs coûtent davantage.", exemple:"Chez Sam : un collègue non remplacé peut créer une spirale de surcharge.", limite:"Cadre mécanistique complémentaire, <b>pas un score COR</b> et aucune chaîne causale déduite des seules réponses.", lien:"https://pubmed.ncbi.nlm.nih.gov/2648906/" },
     { nom:"Gollac / INRS · six familles de RPS", role:"Où rechercher des leviers concrets dans l'organisation", principe:"<b>Intensité et temps, exigences émotionnelles, autonomie, rapports sociaux, conflits de valeurs, insécurité du travail.</b> Ce classement des expositions ne constitue pas une nouvelle échelle de burn-out.", exemple:"La qualité empêchée de Sam relève des conflits de valeurs ; les urgences de l'intensité du travail.", limite:"Grille d'exposition professionnelle, <b>pas diagnostic individuel</b> ni preuve automatique de causalité.", lien:"https://www.inrs.fr/risques/psychosociaux/facteurs-risques" },
-    { nom:"Clot · la qualité empêchée", role:"Pourquoi un travail mal fait use, même sans surcharge", principe:"<b>Devoir renoncer à faire du bon travail</b>, faute de temps, de moyens ou à cause de consignes, coûte autant que d'en faire trop : on fait ce qu'on juge mal fait.", exemple:"Sam bâcle les relances clients pour tenir les délais : il le vit comme une faute, pas comme une économie.", limite:"Cadre d'analyse du travail ; Bull-Out le repère par une seule question (T4), <b>hors score</b>.", lien:"https://www.inrs.fr/risques/psychosociaux/facteurs-risques" }
   ],
   clefs: [
     ["Le repos donne un indice.", "Une fatigue qui revient vite malgré le repos mérite qu’on regarde le travail. Ce n’est pas un test diagnostique.", 0],
@@ -1132,11 +1123,45 @@ export const plusLoin = [
     <p>Le numéro national de prévention du suicide, ouvert en 2021, est joignable 24 h/24, gratuitement. Il répond aux personnes en détresse, à leurs proches, et aux professionnels qui s’inquiètent pour quelqu’un.</p>` },
 ];
 // Chapitre 8 : les six familles de risques, juste avant « Agir ».
+// Les six familles de facteurs de risques psychosociaux (Gollac et Bodier, 2011 ; INRS).
+// [nom, en une phrase, ce qu’elle recouvre, à quoi on la reconnaît, chez Sam, ce qui la fait baisser]
+export const SIX_FAMILLES = [
+  ["Intensité et temps de travail", "Trop à faire, trop vite, trop longtemps.",
+    "La quantité de travail, la pression du temps, les objectifs flous ou intenables, les interruptions, la complexité, et les horaires qui débordent sur la vie.",
+    "Tu manges devant l’écran, tu finis le soir chez toi, tu passes ta journée à être interrompu·e.",
+    "Depuis le départ de Marc, Sam fait deux postes et termine son planning chez lui chaque soir.",
+    "Retirer, reporter ou partager des dossiers ; protéger des plages sans interruption ; des objectifs atteignables."],
+  ["Exigences émotionnelles", "Devoir encaisser ou cacher ce qu’on ressent.",
+    "Le contact avec un public, la souffrance ou la colère des autres, la peur (de l’accident, de l’agression), et l’obligation de garder le sourire quoi qu’on ressente.",
+    "Tu rentres vidé·e par une relation plus que par la tâche ; tu dois rester aimable face à quelqu’un qui t’agresse.",
+    "Sam doit rassurer un client en colère sans pouvoir lui dire qu’il n’a pas de solution.",
+    "Des temps pour en parler entre collègues, le droit de passer la main, une règle claire face aux clients agressifs."],
+  ["Autonomie", "Ne pas avoir la main sur son propre travail.",
+    "Pouvoir organiser son activité, choisir sa façon de faire, participer aux décisions qui te concernent, utiliser et développer tes compétences, prévoir ton travail.",
+    "On décide sans toi, on change tes priorités en cours de route, tu fais des tâches très en dessous de ce que tu sais faire.",
+    "On modifie le périmètre de Sam sans lui demander son avis ; il apprend les changements en réunion.",
+    "Consulter avant de décider, laisser des marges sur la méthode, annoncer les changements à l’avance."],
+  ["Rapports sociaux au travail", "Des relations qui soutiennent, ou qui blessent.",
+    "Le soutien des collègues et de la hiérarchie, la reconnaissance, l’équité, la clarté de ce qui est attendu, et à l’extrême les conflits, l’humiliation, le harcèlement, la violence.",
+    "Personne à qui demander de l’aide ; ton travail n’est jamais vu ; on te parle mal devant les autres.",
+    "Un collègue soutient Sam ; un responsable, lui, l’humilie en réunion.",
+    "Des temps d’équipe réguliers, une reconnaissance concrète, une réponse rapide et ferme à tout comportement hostile."],
+  ["Conflits de valeurs", "Faire ce qu’on juge inutile, mauvais ou contraire à ce qu’on croit juste.",
+    "Le travail qu’on juge inutile (l’absurde), la qualité empêchée (devoir mal faire ce qu’on sait bien faire), et le conflit éthique (agir contre ses valeurs ou celles du métier).",
+    "Tu te dis « je n’aurais pas dû faire ça » ; tu as honte de ce que tu rends ; tu ne vois plus à quoi tu sers.",
+    "Sam doit annoncer un délai qu’il sait impossible et envoyer des relances bâclées (chapitre 5).",
+    "Dire ce qui ne peut pas être bien fait et ce qu’il faudrait pour le faire ; retirer ce qui ne sert à personne ; débattre en équipe de ce qu’est un travail bien fait."],
+  ["Insécurité de la situation de travail", "Ne pas savoir de quoi demain sera fait.",
+    "La peur de perdre son emploi ou une partie de son salaire, une carrière bloquée, mais aussi les changements imposés sans explication et le doute de pouvoir tenir ce métier jusqu’à la retraite.",
+    "Une réorganisation par an ; des rumeurs plutôt que des informations ; tu te demandes si tu tiendras encore cinq ans comme ça.",
+    "Son emploi est stable, mais son métier change chaque mois sans explication.",
+    "Informer tôt et honnêtement, associer aux changements, donner de la visibilité sur l’avenir du poste."],
+];
+
 const chapitreRPS = {
   "temps": 1,
   "court": "Six familles de risques",
   "titre": "Les six familles de risques du travail : voir l’exposition avant l’usure",
-  "duree": 8,
   "savoir": [
     "Distinguer ce à quoi le travail t’expose de ce que ça te fait déjà.",
     "Retrouver les six familles sur la colonne « Le travail » de ton schéma, et savoir lesquelles Bull-Out regarde de près ou de loin.",
@@ -1147,53 +1172,17 @@ const chapitreRPS = {
   "blocs": [
     {
       "t": "h",
-      "texte": "Six familles, mais pas six diagnostics"
+      "texte": "D’où viennent les six familles"
     },
     {
       "t": "p",
       "html": "En 2011, un collège d'experts réuni à la demande des pouvoirs publics, présidé par le statisticien et sociologue <b>Michel Gollac</b>, propose une grille pour décrire les <b>expositions psychosociales professionnelles</b>. Le but n'est pas de répartir les personnes entre « fragiles » et « solides » ; il est de mieux observer ce qui, dans l'activité et son organisation, mérite prévention. L'INRS utilise encore ces six familles pour guider cette analyse."
     },
     {
-      "t": "table",
-      "titre": "La même situation vue avec six angles différents",
-      "cols": [
-        "Famille",
-        "Ce qu'on cherche",
-        "Exemple avec Sam"
-      ],
-      "rows": [
-        [
-          "<b>1. Intensité et temps</b>",
-          "Quantité, urgence, interruptions, horaires qui débordent.",
-          "Sam termine son planning chez lui chaque soir."
-        ],
-        [
-          "<b>2. Exigences émotionnelles</b>",
-          "Faire face à la souffrance, à l'agressivité ; cacher ses émotions.",
-          "Sam doit rassurer un client en colère sans pouvoir dire qu'il n'a pas de solution."
-        ],
-        [
-          "<b>3. Autonomie</b>",
-          "Pouvoir organiser son activité, décider, employer ses compétences.",
-          "On modifie son périmètre sans lui demander son avis."
-        ],
-        [
-          "<b>4. Rapports sociaux</b>",
-          "Soutien, reconnaissance, équité, conflits, violences.",
-          "Un collègue le soutient ; un responsable l'humilie en réunion."
-        ],
-        [
-          "<b>5. Conflits de valeurs</b>",
-          "Travail jugé inutile, contraire à l'éthique, qualité empêchée.",
-          "Sam doit annoncer un délai qu'il sait impossible ou rendre un dossier bâclé."
-        ],
-        [
-          "<b>6. Insécurité</b>",
-          "Emploi, revenus, transformations imposées et avenir du métier.",
-          "Son emploi est stable, mais son métier change chaque mois sans explication."
-        ]
-      ]
+      "t": "p",
+      "html": "Voici les six familles, une par une. Pour chacune : ce qu’elle recouvre, à quoi on la reconnaît dans une journée, ce que vit Sam, et ce qui la fait baisser. Un levier, ici, c’est toujours <b>un changement dans le travail</b>, pas un conseil de bien-être."
     },
+    { "t": "familles" },
     {
       "t": "h",
       "texte": "Exposé·e, ce n’est pas encore usé·e"
@@ -1340,6 +1329,7 @@ const chapitreRPS = {
     "La fréquence déclarée ne dit ni la gravité ni la cause. Un événement rare mais grave (une humiliation, une agression) se lit pour lui-même.",
     "Un questionnaire individuel ne remplace ni l’évaluation collective des risques, ni le document unique (DUERP), ni l’observation du travail réel.",
   ],
+  "encart": { "titre": "Les six familles, en une ligne chacune", "familles": true },
   "nechange": "Ce n’est pas parce que tu tiens que tout va bien. Une exposition se traite avant qu’elle use : c’est tout le sens du mot prévention.",
   "piece": {
     "nom": "Les six pastilles",
@@ -1371,7 +1361,6 @@ const chapitreAbsurde = {
   temps: 1,
   court: "L’absurde",
   titre: "L’absurde : en rire, en souffrir, ou les deux",
-  duree: 10,
   savoir: [
     "Distinguer un emploi jugé inutile, des tâches vides dans un métier qui a du sens, et un discours creux.",
     "Comprendre pourquoi l’absurde use : c’est une exigence qui gêne, un effort sans retour, et une petite vexation à chaque fois.",
@@ -1425,10 +1414,32 @@ const chapitreAbsurde = {
       ]],
       ["Ce qui le rend invisible", [
         "<b>Personne ne voit le résultat complet.</b> Avec les livrables intermédiaires et la sous-traitance, l’utilité existe parfois, mais loin de soi.",
-        "<b>La qualité empêchée.</b> Le mot est du psychologue Yves Clot. Tu sais ce que serait un travail bien fait, et on ne te laisse pas le faire : pas le temps, pas les moyens, une consigne qui l’interdit. Sam bâcle ses relances clients pour tenir les délais. Ce n’est pas la tâche qui est inutile : c’est de ne pas pouvoir la faire bien.",
         "<b>Le temporaire qui dure.</b> Une rustine installée « pour trois semaines » devient un poste à temps partiel.",
       ]],
     ] },
+
+    { t: "h", texte: "La qualité empêchée : savoir bien faire, et ne pas pouvoir" },
+    { t: "p", html: "Il existe une forme d’absurde plus discrète, et souvent plus douloureuse. La tâche, elle, sert à quelque chose. <b>Ce qui est absurde, c’est de ne pas pouvoir la faire bien.</b> Le psychologue du travail <b>Yves Clot</b> appelle cela la <b>qualité empêchée</b> (<i>Le travail à cœur</i>, 2010)." },
+    { t: "deux", items: [
+      ["Une tâche absurde", [
+        "La tâche elle-même ne sert à rien.",
+        "Sam prépare 28 diapositives que personne ne lira.",
+        "La question : <b>pourquoi faire ça du tout ?</b>",
+      ]],
+      ["La qualité empêchée", [
+        "La tâche est utile, mais on te force à la faire mal.",
+        "Sam envoie des relances clients bâclées, faute de temps.",
+        "La question : <b>pourquoi ne puis-je pas la faire comme il faut ?</b>",
+      ]],
+    ] },
+    { t: "p", html: "<b>Comment ça se passe.</b> Tu sais ce qu’est un travail bien fait dans ton métier : tu l’as appris, tu en es fier·e. Puis quelque chose t’empêche de le faire : pas le temps, pas les moyens, un outil mal fichu, une consigne qui l’interdit, un indicateur qui récompense la vitesse plutôt que le soin. Alors tu fais quand même, mais <b>à moitié</b>, ou <b>autrement que tu le jugerais juste</b>. Clot parle d’un travail « ni fait ni à faire »." },
+    { t: "cartes", items: [
+      ["L’aide-soignante", "Elle a sept minutes par patient. Elle sait qu’il faudrait parler à cette dame qui a peur. Elle fait la toilette, et elle part."],
+      ["Le technicien", "Il sait que la vraie panne est ailleurs. On lui demande de clôturer le ticket dans l’heure. Il pose une rustine, et le client rappellera."],
+      ["Sam", "Il connaît ses clients. Pour tenir les délais, il envoie des relances copiées-collées, sans regarder leur dossier. Il le vit comme une faute, pas comme une économie."],
+    ] },
+    { t: "exemple", titre: "Pourquoi ça use, même sans surcharge", html: "Faire trop, c’est fatigant. Faire mal ce qu’on sait bien faire, c’est autre chose : <b>on ne se reconnaît plus dans ce qu’on fait</b>. On rentre le soir avec un goût de travail raté, même quand on a « tout fini ». On peut avoir des horaires normaux et s’user quand même. C’est pour cela que, selon Clot, renoncer à la qualité coûte autant que d’en faire trop.", note: "L’erreur serait d’y voir du perfectionnisme. Le perfectionnisme, c’est vouloir mieux que ce qui est utile. La qualité empêchée, c’est ne pas pouvoir faire ce qui est utile. La différence se vérifie : le travail mal fait a-t-il des conséquences pour quelqu’un ?" },
+    { t: "principe", html: "La qualité empêchée ne se règle pas par « fais au mieux ». Elle se discute avec une question concrète : <b>qu’est-ce qui, dans ce travail, ne peut pas être bien fait aujourd’hui, et qu’est-ce qu’il faudrait (temps, moyen, règle) pour qu’il le soit ?</b> Dans le test, une question y est consacrée (T4) ; ton rapport la signale à côté de l’absurde, hors score." },
     { t: "p", html: "Les experts réunis par Michel Gollac rangent le travail jugé inutile et la qualité empêchée parmi les <b>conflits de valeurs</b>, l’une des six familles de risques psychosociaux. On y revient dans le chapitre sur les six familles." },
 
     { t: "h", texte: "L’absurde, vu par les modèles que tu connais" },
@@ -1516,11 +1527,13 @@ const chapitreAbsurde = {
     ["McGraw & Warren (2010) · Benign violations, Psychological Science", "https://doi.org/10.1177/0956797610376073"],
     ["Sonnentag & Fritz (2007) · The Recovery Experience Questionnaire", "https://doi.org/10.1037/1076-8998.12.3.204"],
     ["INRS · facteurs de risques psychosociaux (conflits de valeurs)", "https://www.inrs.fr/risques/psychosociaux/facteurs-risques.html"],
+    ["Clot (2010) · Le travail à cœur. Pour en finir avec les risques psychosociaux, La Découverte", "https://www.editionsladecouverte.fr/le_travail_a_c_ur-9782707160027"],
   ],
   methode: [
     "Le bullshitomètre garde l’humour du « Grand Test du Bullshit Job » : ses treize questions portent sur des faits des quatre dernières semaines, mais il n’est pas validé. Il ne reprend pas l’échelle de Semmer sur les tâches illégitimes.",
     "Il montre la part de situations absurdes que tu reconnais. Il ne prouve pas qu’un processus est inutile, ni qu’il a causé ta fatigue.",
   ],
+  encart: { titre: "Un mot à comprendre · la qualité empêchée", html: "<p>Une tâche absurde ne sert à rien. La <b>qualité empêchée</b>, c’est l’inverse : la tâche est utile, tu sais comment bien la faire, et on ne te le permet pas (pas le temps, pas les moyens, une consigne). Sam connaît ses clients, mais il envoie des relances bâclées pour tenir les délais : il le vit comme une faute, pas comme une économie. <b>Faire mal ce qu’on sait bien faire use autant que d’en faire trop</b> (Yves Clot).</p>" },
   nechange: "Rire de l’absurde n’oblige pas à l’accepter, et s’en agacer n’est pas un défaut. Dans les deux cas, la question reste la même : qu’est-ce qu’on peut retirer ?",
   piece: { nom: "L’absurde", texte: "Ton rapport ajoute l’absurde dans la colonne « Le travail », à côté des deux pesées, et décrit dans « Toi » ta façon de le prendre.", rapport: "page 1, dans la jauge « Ton travail », le thème « L’absurde » ; puis la partie 1.3, qui détaille tes réponses au bullshitomètre et décrit ton recul, en mots, sans points." },
   suite: "L’absurde vient de l’organisation. Et quand, en plus, la vie personnelle de Sam se complique ? C’est le piège du chapitre suivant.",
@@ -1601,7 +1614,7 @@ const parcoursCourt = [
  },
  {
   "idees": [
-   "Les six familles de risques disent à quoi le travail t’expose, pas ce que tu as.",
+   "Six familles de risques : l’intensité et le temps, les émotions à encaisser, l’autonomie, les relations, les conflits de valeurs, l’insécurité. Elles disent à quoi le travail t’expose, pas ce que tu as.",
    "On peut être exposé·e sans être encore usé·e : ça se traite quand même, avant. C’est ça, la prévention.",
    "Une exposition se décrit avec des faits datés, puis devient une demande de prévention."
   ],
@@ -1633,3 +1646,17 @@ const parcoursCourt = [
  }
 ];
 chapitres.forEach((c, i) => Object.assign(c, parcoursCourt[i]));
+
+// Temps de lecture du chapitre complet, calculé sur le texte lui-même (David, 3 décembre 2026 : les durées
+// écrites à la main étaient largement surestimées). On compte ce qui s’affiche déplié (le texte, les tableaux,
+// les exemples, « Pour aller plus loin »), pas les réponses repliées des idées reçues, à 250 mots par minute.
+const MOTS_PAR_MINUTE = 250;
+const texteDe = v => typeof v === "string" ? v
+  : Array.isArray(v) ? v.map(texteDe).join(" ")
+  : v && typeof v === "object" ? Object.entries(v).filter(([k]) => !["t", "svg", "ill", "chap", "lien"].includes(k)).map(([, x]) => texteDe(x)).join(" ")
+  : "";
+export const motsDuChapitre = c => {
+  const blocs = c.blocs.map(b => b.t === "mythes" ? b.items.map(([q]) => q) : b.t === "details" ? b.titre : b.t === "familles" ? SIX_FAMILLES : b);
+  return (texteDe(blocs) + " " + texteDe(c.savoir) + " " + texteDe(c.plusLoin?.html)).replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+};
+chapitres.forEach(c => { c.duree = Math.max(2, Math.ceil(motsDuChapitre(c) / MOTS_PAR_MINUTE)); });

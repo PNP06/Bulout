@@ -302,8 +302,8 @@ try {
         status.documentWidth+" > "+status.viewport);
       if(c.name.startsWith("resume-modeles") && (status.summaryModelCards!==4 || status.comparedRows!==4))
         throw new Error(c.name+": attendu 4 modèles principaux et 4 lectures comparatives");
-      if(c.name.startsWith("synthese") && status.modelCards!==3)
-        throw new Error(c.name+": 3 cadres complémentaires attendus, "+status.modelCards+" trouvés");
+      if(c.name.startsWith("synthese") && status.modelCards!==2)
+        throw new Error(c.name+": 2 cadres complémentaires attendus (Clot est dans le chapitre de l’absurde), "+status.modelCards+" trouvés");
       if(c.name.startsWith("methode") && status.methodHypotheses!==6)
         throw new Error(c.name+": 6 hypothèses attendues, "+status.methodHypotheses+" trouvées");
       await tab.screenshot({path:join(OUT,c.name+".png"),fullPage:true});
