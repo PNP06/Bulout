@@ -52,6 +52,14 @@ try {
   };
   const memoire = () => page.evaluate(k => JSON.parse(localStorage.getItem(k) || "null"), CLE);
 
+  await etape("les titres de parties suivent le questionnaire et le contexte renvoie au chapitre 6", async () => {
+    await aller("#questionnaire");
+    const titres = await page.locator(".question-section .k").allTextContents();
+    assert.ok(titres.length > 6);
+    assert.deepEqual(titres, titres.map((_, i) => `Partie ${i + 1} sur ${titres.length}`));
+    assert.equal(await page.locator('.question-section[data-part="context"] .part-src a').getAttribute("href"), "test.html#chapitre-6");
+  });
+
   await etape("première visite : pas de bandeau, rien de gardé", async () => {
     await aller("#formation");
     assert.equal(await page.locator(".memoire-retour").count(), 0);

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
 import worker from "../worker.js";
 
 const REV = "a".repeat(40);
@@ -77,13 +78,27 @@ test("la page introuvable garde le slogan", async () => {
   mock();
   const response = await worker.fetch(new Request(BASE + "/nexiste-pas.html"));
   assert.equal(response.status, 404);
+  assert.match(response.headers.get("content-security-policy"), /object-src 'none'/);
   assert.match(await response.text(), /Prévention burn-out sans bullshit/);
+});
+
+test("les pages publiques utilisent un pied local avec le lien de mentions légales", async () => {
+  const root = new URL("../", import.meta.url);
+  const pages = (await readdir(root)).filter(name => name.endsWith(".html"));
+  for (const page of pages) {
+    const html = await readFile(new URL(encodeURIComponent(page), root), "utf8");
+    assert.doesNotMatch(html, /<script[^>]+ddlab\.fr\/pied\.js/i, page);
+  }
+  const accueil = await readFile(new URL("index.html", root), "utf8");
+  assert.match(accueil, /class="footer-droits"[^>]*>[^<]+<a href="https:\/\/ddlab\.fr"/);
+  assert.match(accueil, /mentions-legales#bullout/);
 });
 
 test("les URL malformées et fichiers techniques ne provoquent pas d'erreur 500", async () => {
   mock();
   for (const path of ["/%E0%A4%A", "/.github/workflows/verification.yml",
-                      "/_rev/nope/script.js", "/worker.js", "/backups/archive-v1/script.js"]) {
+                      "/_rev/nope/script.js", "/worker.js", "/backups/archive-v1/script.js",
+                      "/documentation//index.html"]) {
     const response = await worker.fetch(new Request(BASE + path));
     assert.equal(response.status, 404, path);
   }
@@ -97,6 +112,7 @@ test("HEAD, méthodes refusées et alias restent compatibles", async () => {
   assert.equal(await head.text(), "");
   const post = await worker.fetch(new Request(BASE + "/test.html", { method: "POST" }));
   assert.equal(post.status, 405);
+  assert.equal(post.headers.get("cache-control"), "no-store");
   const alias = await worker.fetch(new Request("https://bulout.ddlab.fr/test.html"));
   assert.equal(alias.status, 301);
   assert.equal(alias.headers.get("location"), BASE + "/test.html");
