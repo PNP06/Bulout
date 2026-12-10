@@ -571,7 +571,7 @@
 
   function buildQuestionnaire() {
     const fragment = document.createDocumentFragment();
-    const total = sections.length + 6 + (BS.questions.length ? 2 : 0);
+    const total = sections.length + 6 + (bullshitPart.questions.length ? 3 : 0);
     questionNumber = 0;
 
     const chapLinks = (list) => list.map((n) => `<a href="test.html#chapitre-${n}" target="_blank" rel="noopener">chapitre ${n}</a>`).join(" et ");
@@ -638,13 +638,13 @@
     addPart("context", "Contexte particulier", "Ne compte pas dans le score.",
       "Ces éléments ne modifient pas le score, mais ils changent la lecture du résultat. Ils peuvent orienter vers les bons interlocuteurs.",
       contextQuestions.map((question, i) => createYesNoQuestion(question.text, i, "context")), index++,
-      about("ce qui se passe autour du travail et dans l'équipe : cela change la lecture du résultat et les personnes à qui en parler.", "repérage clinique du syndrome d'épuisement professionnel (HAS, 2017) et prévention des risques psychosociaux (INRS)", [5]));
+      about("ce qui se passe autour du travail et dans l'équipe : cela change la lecture du résultat et les personnes à qui en parler.", "repérage clinique du syndrome d'épuisement professionnel (HAS, 2017) et prévention des risques psychosociaux (INRS)", [6]));
     addPart("alerts", "Questions d'alerte", "Réponds oui ou non.",
       "Une réponse oui déclenche un message de prudence médicale.",
       alertQuestions.map((question, i) => createYesNoQuestion(question, i, "alert")), index++);
 
     questionnaireRoot.appendChild(fragment);
-    progressTotal.textContent = String(sections.length * 6 + exchangePart.questions.length + rpsPart.questions.length + bullshitPart.questions.length + humorReactionPart.questions.length + absurdeReactionPart.questions.length + strengthPart.questions.length + temporalPart.questions.length + contextQuestions.length + alertQuestions.length);
+    progressTotal.textContent = String(questionNumber);
   }
 
   function questionShell(name, text) {
@@ -1897,6 +1897,9 @@
       "",
       "Ce que tu donnes, ce qui revient (R, de 0 à 4, hors score) :",
       ...result.exchangeAnswers.map((answer) => `- ${answer.question} ${answer.value}/4`),
+      "",
+      "Six repères complémentaires sur ton travail (RPS, hors score) :",
+      ...(result.rpsAnswers || []).map((answer) => `- ${answer.question} ${answer.value == null ? "Non renseigné" : `${answer.value}/4`}`),
       "",
       "Ressenti immédiat après les questions satiriques (HR, hors scores) :",
       ...(result.humorReaction?.skipped

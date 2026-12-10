@@ -6,6 +6,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { pathToFileURL } = require("node:url");
 const vm = require("node:vm");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -217,7 +218,7 @@ test("les réponses aux questions d'alerte restent exclues du fichier de progres
   // Fichier et sauvegarde du navigateur partagent le même instantané, filtré deux fois (controles() puis sansAlertes).
   assert.match(src, /const reponses = ouvert \? sansAlertes\(Object\.fromEntries\(controles\(\)/);
   assert.match(src, /return \{ format, versionFormation: VERSION_FORMATION, versionQuestions: "2026-11-rps-v1", versionBullshitometre: "2026-11-bs-v3", versionReactionHumour: "2026-11-hr-v2", versionReactionAbsurde: "2026-11-ra-v1", chapitres: \[\.\.\.acquis\], bonnes, dateDiplome, ouvert, reponses \}/);
-  assert.match(src, /function enregistrer\(btn\) \{\n  const progression = instantane\(\);/);
+  assert.match(src, /function enregistrer\(btn\) \{\r?\n  const progression = instantane\(\);/);
   assert.match(src, /ecrireMemoire\(stockage, instantane\(\), ou\)/);
 });
 
@@ -1121,7 +1122,7 @@ test("la migration V11 retire les anciennes réponses BS sans en inventer, et pr
 });
 
 test("l'absurde est le chapitre 5, avec sa pièce, ses rappels et l'ancienne adresse redirigée", async () => {
-  const { chapitres, examen, introduction } = await import(path.join(ROOT, "formation-contenu.js"));
+  const { chapitres, examen, introduction } = await import(pathToFileURL(path.join(ROOT, "formation-contenu.js")));
   assert.equal(chapitres.length, 11);
   assert.equal(examen.length, 11, "une situation par chapitre");
   assert.equal(introduction.essentiel.length, 11, "un essentiel par chapitre");
@@ -1216,7 +1217,7 @@ test("l'export Synthèse seule est distinct du PDF essentiel et exclut les annex
 });
 
 test("parcours court : chaque chapitre a trois situations, trois idées, une question pour soi, et le chapitre complet replié", async () => {
-  const { chapitres } = await import(path.join(ROOT, "formation-contenu.js"));
+  const { chapitres } = await import(pathToFileURL(path.join(ROOT, "formation-contenu.js")));
   assert.equal(chapitres.length, 11);
   for (const [i, c] of chapitres.entries()) {
     assert.equal(c.exo.situations.length, 3, `chapitre ${i + 1} : trois situations`);
@@ -1242,7 +1243,7 @@ test("livraison 2026-12 : on parle « du salaire », pas « de le salaire »", (
 });
 
 test("remarques de formation (2026-12-03) : qualité empêchée, six familles, temps de lecture, conseil", async () => {
-  const { chapitres, synthese, introduction, SIX_FAMILLES, motsDuChapitre } = await import(path.join(ROOT, "formation-contenu.js"));
+  const { chapitres, synthese, introduction, SIX_FAMILLES, motsDuChapitre } = await import(pathToFileURL(path.join(ROOT, "formation-contenu.js")));
   const absurde = chapitres[4], rps = chapitres[7];
   // La qualité empêchée a sa section dans l'absurde, et l'encart Clot n'est plus relégué à la synthèse.
   assert.ok(absurde.blocs.some(b => b.t === "h" && /qualité empêchée/.test(b.texte)));
@@ -1433,7 +1434,7 @@ test("audit C7 : la reprise au chargement préserve l'écran sauvegardé, filtre
   const parcours = read("parcours.js");
   const script = read("script.js");
   // L'affichage initial ne doit pas écraser localStorage avant l'activation de la mémorisation.
-  assert.match(parcours, /reprendreMemoire\(\);\nafficher\(false\);\npretAMemoriser = true;/);
+  assert.match(parcours, /reprendreMemoire\(\);\r?\nafficher\(false\);\r?\npretAMemoriser = true;/);
   // restaurer() ignore toute clé alert* au lieu de rejeter la reprise.
   assert.match(parcours, /const reponsesFiltrees = sansAlertes\(p\.reponses\);/);
   // Le bandeau de retour résume l'état effectivement restauré (post-migration).
@@ -1443,7 +1444,7 @@ test("audit C7 : la reprise au chargement préserve l'écran sauvegardé, filtre
   // bullout:restored réinitialise aussi les bandeaux de sécurité et vise la dernière partie si tout est rempli.
   assert.match(script, /form\.addEventListener\("bullout:restored",[\s\S]*?\.q-safety[\s\S]*?firstMissing < 0 \? Math\.max\(0, parts\.length - 1\) : firstMissing/);
   // Contrôle fonctionnel de la couche mémoire sur une reprise fictive avec réponses d'alerte parasites.
-  const M = await import(path.join(ROOT, "memoire.js"));
+  const M = await import(pathToFileURL(path.join(ROOT, "memoire.js")));
   const store = new Map();
   const s = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
   const date = new Date("2026-12-09T12:00:00Z");

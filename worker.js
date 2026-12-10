@@ -24,7 +24,7 @@ const SECURITY = { "x-content-type-options": "nosniff",
 function safePath(path) {
   try {
     const decoded = decodeURIComponent(path);
-    if (HIDDEN.test(decoded) || decoded.includes("\\") || decoded.includes("\0")) return false;
+    if (HIDDEN.test(decoded) || decoded.includes("//") || decoded.includes("\\") || decoded.includes("\0")) return false;
     return !/(?:^|\/)\.{1,2}(?:\/|$)/.test(decoded);
   } catch {
     // Une URL mal encodée ne doit pas produire d'erreur 500.
@@ -96,14 +96,16 @@ function responseHeaders(path, revision, immutable, ext) {
 function notFound() {
   const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page introuvable · Bull-Out</title><body style="font-family:system-ui;background:#f6efe2;color:#123a33;padding:3rem 1.5rem;max-width:40rem;margin:auto"><h1>Page introuvable</h1><p>Bull-Out · Prévention burn-out sans bullshit</p><p><a href="/" style="color:#b4512b">Retour à l'accueil</a></p></body></html>`;
   return new Response(html, { status: 404,
-    headers: { ...SECURITY, "content-type": TYPES.html, "cache-control": "no-store" } });
+    headers: { ...SECURITY, "content-type": TYPES.html, "cache-control": "no-store",
+      "content-security-policy": contentSecurityPolicy("/") } });
 }
 
 export default {
   async fetch(request) {
     if (!["GET", "HEAD"].includes(request.method))
       return new Response("Méthode non autorisée", {
-        status: 405, headers: { ...SECURITY, Allow: "GET, HEAD" }
+        status: 405, headers: { ...SECURITY, Allow: "GET, HEAD", "cache-control": "no-store",
+          "content-security-policy": contentSecurityPolicy("/") }
       });
     const url = new URL(request.url);
     if (ALIASES.includes(url.hostname)) {
