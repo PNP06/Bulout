@@ -83,17 +83,17 @@ const FIL = [1.5, 4, 8, 13];
 const nv24 = (v) => (v >= 19 ? 3 : v >= 13 ? 2 : v >= 7 ? 1 : 0);
 const MOTS = ["bas", "à surveiller", "élevé", "très élevé"];
 const MOTSF = ["basse", "à surveiller", "élevée", "très élevée"];
-// Deux barres nommées : la récupération (F1 à F3, sur 12) et le corps (F4 à F6, sur 12), sans pourcentage d’énergie.
-function recupCorps(rec, corps) {
-  const barre = (y, titre, v) => {
-    const largeur = Math.round((v / 12) * 170), n = nv24(v * 2);
+// Deux barres nommées : la récupération (F1 et F2, sur 8) et le corps (F4 à F6, sur 12), sans pourcentage d’énergie.
+function recupCorps(rec, corps, maxRec = 8, maxCorps = 12) {
+  const barre = (y, titre, v, max) => {
+    const largeur = Math.round((v / max) * 170), n = nv24((v / max) * 24);
     return `<text x="8" y="${y}" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="${C.sapin}">${titre}</text>
-      <text x="312" y="${y}" text-anchor="end" font-family="Inter, sans-serif" font-size="12" fill="${C.sapin}">${v}/12</text>
+      <text x="312" y="${y}" text-anchor="end" font-family="Inter, sans-serif" font-size="12" fill="${C.sapin}">${v}/${max}</text>
       <rect x="110" y="${y - 12}" width="170" height="13" rx="6" fill="${C.piste}"/>
       <rect x="110" y="${y - 12}" width="${largeur}" height="13" rx="6" fill="${COUL[n]}"/>`;
   };
-  return `<svg class="rp-art" viewBox="0 0 320 118" role="img" aria-label="Deux sommes descriptives de réponses : mal à récupérer ${rec} sur 12 et signaux du corps ${corps} sur 12">
-    ${barre(35, "Mal à récupérer", rec)}${barre(77, "Le corps", corps)}
+  return `<svg class="rp-art" viewBox="0 0 320 118" role="img" aria-label="Deux sommes descriptives de réponses : mal à récupérer ${rec} sur ${maxRec} et signaux du corps ${corps} sur ${maxCorps}">
+    ${barre(35, "Mal à récupérer", rec, maxRec)}${barre(77, "Le corps", corps, maxCorps)}
     <text x="160" y="111" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="${C.sapin}">Plus la barre est longue, plus la difficulté est fréquente</text>
   </svg>`;
 }
@@ -217,7 +217,8 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
   const relatif24 = (n, max) => n / max * 24;
   // Le bullshitomètre, croisé avec la distance (B) et la perte de sens.
   const bs = r.bullshit || { percent: 0, dims: {}, answers: [] };
-  const absurdeHaut = bs.percent >= 50;
+  const bsNonApplicable = !bs.skipped && bs.percent === null;
+  const absurdeHaut = Number.isFinite(bs.percent) && bs.percent >= 50;
   const coupe = sr.B.score >= 13 || perteSens >= 5;
   const CASES = {
     hh: ["Le cirque commence à peser", "L’absurdité ressort dans le jeu et le retrait ou les difficultés de sens dans les questions sérieuses. Leur cooccurrence ne prouve pas un lien de cause."],
@@ -227,7 +228,7 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
   };
   const caseBS = (absurdeHaut ? "h" : "b") + (coupe ? "h" : "b");
   const [bsTitre, bsTexte] = CASES[caseBS];
-  const bsMatrice = !bs.skipped && bs.matrix ? bs.matrix : null;
+  const bsMatrice = !bs.skipped && !bsNonApplicable && bs.matrix ? bs.matrix : null;
   const lectureVecu = sr.A.score >= 13 && sr.F.score >= 13
     ? "Tu déclares à la fois des manifestations d’épuisement et plusieurs difficultés de récupération ou de santé."
     : sr.A.score >= 13 ? "Plusieurs manifestations d’épuisement ressortent, sans que les autres réponses suffisent à expliquer leur origine."
@@ -429,7 +430,7 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
   ];
   const dSchema = {
     jauges: jaugesSchema, pesee1, pesee2, familles: famillesAllumees,
-    absurde: { rows: [...(nAbsurde === null ? [{ label: "Bullshitomètre", mot: "non renseigné", n: 0 }]
+    absurde: { rows: [...(nAbsurde === null ? [{ label: "Bullshitomètre", mot: bsNonApplicable ? "non applicable" : "non renseigné", n: 0 }]
         : scoreAbs.lignes.length ? scoreAbs.lignes.map((l) => ({ label: l.label, mot: l.court || l.mot, n: l.n })) : [{ label: "Travail pour rien", mot: scoreAbs.mot, n: nAbsurde }]),
       ...(qualiteEmpechee === null ? [] : [{ label: "Qualité empêchée", mot: T4MOTS[qualiteEmpechee] || "", n: qualiteEmpechee >= 3 ? 2 : qualiteEmpechee === 2 ? 1 : 0 }])].slice(0, 2) },
     fatigue: { n: nRecup, conclusion: MOTS_RECUP[nRecup], epuisement: { v: sr.A.score, max: 24, n: nDim(sr.A), mot: niv(sr.A).mot },
@@ -474,27 +475,32 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
       question:"À qui revient vraiment cette tâche, et qui peut décider de la lui rendre ?"}
   };
   const bsAngle = bs.dominantTheme ? bsAxes[bs.dominantTheme] : null;
-  const bsEtude = bsMatrice || {
-    key:caseBS, title:bsTitre,interpretation:bsTexte,
-    joke:"Le Comité scientifique du PowerPoint demande un nouveau comité.",
-    question:"Quelles situations concrètes se cachent derrière les réponses choisies ?",
-    qualityPrevented:qualiteEmpechee >= 3
-  };
-  const profilBS = bs.profil || {titre:"",texte:"",survie:"",phrase:""};
-  const satire = `<details class="rp-bs-satire" open>
+  const bsEtude = bs.skipped || bsNonApplicable ? null : (bsMatrice || {
+    key: caseBS, title: bsTitre, interpretation: bsTexte,
+    joke: "Le Comité scientifique du PowerPoint demande un nouveau comité.",
+    question: "Quelles situations concrètes se cachent derrière les réponses choisies ?",
+    qualityPrevented: qualiteEmpechee >= 3
+  });
+  const profilBS = bs.profil && bs.profil.titre ? bs.profil : null;
+  const satire = profilBS ? `<details class="rp-bs-satire" open>
     <summary>Verdict du ministère des livrables à utilité variable <span>— humour assumé</span></summary>
     <div class="rp-bs-satire-inner"><p class="k">Ton profil administratif imaginaire</p>
       <h4>${esc(cap(profilBS.titre))}</h4><p>${esc(profilBS.texte)}</p>
       <p><b>Manuel de survie satirique :</b> ${esc(profilBS.survie)}</p>
       <blockquote>« ${esc(profilBS.phrase)} »</blockquote>
       <p class="rp-bs-humour-limite">Cette satire n'est ni un diagnostic, ni un conseil médical, ni une mesure de ta capacité à faire face. Tu peux replier cette section.</p>
-    </div></details>`;
-  const grilleCase = (key, titre, texte, cls) => `<div class="rp-bs-case ${cls}${key === bsEtude.key ? " ici" : ""}">
-    <b>${titre}</b><span>${texte}</span>${key === bsEtude.key ? '<em>Ta situation dans cette grille</em>' : ""}</div>`;
-  const dimensionsBS = (bsDims || []).map(([key,label]) => {
+    </div></details>` : "";
+  const grilleCase = (key, titre, texte, cls) => `<div class="rp-bs-case ${cls}${bsEtude && key === bsEtude.key ? " ici" : ""}">
+    <b>${titre}</b><span>${texte}</span>${bsEtude && key === bsEtude.key ? '<em>Ta situation dans cette grille</em>' : ""}</div>`;
+  const dimensionsBS = (bsDims || []).map(([key, label]) => {
     if (key === "absurd") return "";
-    return `<div><span>${esc(label)}</span><span class="rp-barre"><i style="width:${bs.dims[key] || 0}%;background:${C.orange}"></i></span>
-      <b>${bs.dims[key] || 0} %</b></div>`;
+    if (bs.dims && bs.dims[key] === null) {
+      return `<div><span>${esc(label)}</span><span class="rp-barre"><i style="width:0%;background:${C.piste}"></i></span>
+        <b>Non applicable</b></div>`;
+    }
+    const valeur = bs.dims?.[key] || 0;
+    return `<div><span>${esc(label)}</span><span class="rp-barre"><i style="width:${valeur}%;background:${C.orange}"></i></span>
+      <b>${valeur} %</b></div>`;
   }).join("");
   const exemplesBS = (bs.highlights || []).length
     ? `<div class="rp-bs-exemples"><h4>Deux absurdités qui ressortent de tes réponses</h4>
@@ -535,21 +541,45 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
       <p class="rp-bs-pc-explain"><b>Ce que cela montre :</b> ta façon habituelle de réagir, lue avec ta récupération et ta distance au travail.
         <b>Ce que cela ne donne pas :</b> une note de résilience. Ces deux questions n'ajoutent aucun point.</p>
     </section>`;
+  const reponsesBSDetails = `<details class="rp-bs-reponses"><summary>Retrouver mes ${bs.answers.length} réponses satiriques</summary>
+      <ol class="rp-items">${bs.answers.map(a => `<li><span class="rp-id">${esc(a.id)}</span>
+      <span class="rp-q">${esc(a.question)}</span><span class="rp-a"><span>${esc(a.answer)}</span></span></li>`).join("")}</ol>
+    </details>`;
+  const comprendreBS = pourComprendre("Du bullshit aux conditions de travail : ce qu'on peut vraiment conclure",
+    `<p>David Graeber (2018) a popularisé la notion de « bullshit jobs », qui critique les activités considérées comme inutiles par ceux qui les exercent. Soffia, Wood et Burchell (2022) trouvent une association entre le sentiment d'inutilité du travail et le mal-être, mais contestent les grandes conclusions causales et quantitatives de Graeber.</p>
+      <p>Dans les six familles de risques psychosociaux décrites par l'INRS, le sens et la qualité empêchée rejoignent les conflits de valeurs. Une activité absurde ou un indicateur inutile peut être une situation organisationnelle à discuter ; un score satirique ne prouve pas que le poste est objectivement inutile.</p>
+      <p>L'étude de Martin et collègues (2003) distingue plusieurs <b>usages de l'humour</b> associés différemment au bien-être. Bull-Out te demande maintenant comment tu as reçu ces questions sur le moment : amusement, malaise, impression de minimisation et recul ressenti. Ce retour ponctuel ne mesure ni ton usage habituel de l'humour, ni son éventuel effet protecteur sur ta santé.</p>
+      <p>Références : <a href="https://doi.org/10.1177/09500170211015067" target="_blank" rel="noopener">Soffia et al., 2022</a> ; <a href="https://doi.org/10.1016/S0092-6566(02)00534-2" target="_blank" rel="noopener">Martin et al., 2003</a> ; <a href="https://www.inrs.fr/risques/psychosociaux/facteurs-risques" target="_blank" rel="noopener">INRS</a>.`, chapLien(5));
   const pageAbsurde = bs.skipped ? {
-    titre:"La pause bullshit, à ton rythme",
-    q:"Cette sauvegarde ne contient pas de réponses aux questions satiriques.",
-    intro:"Elle date d'une version où la pause humour pouvait être passée. Ton rapport sur les manifestations, le travail, les appuis et la chronologie n'en dépend pas.",
-    bref:"Bullshitomètre passé · aucun indice calculé.",
-    corps:`<p>Aucun pourcentage, profil satirique ou croisement avec la distance n'a été calculé.
+    titre: "La pause bullshit, à ton rythme",
+    q: "Cette sauvegarde ne contient pas de réponses aux questions satiriques.",
+    intro: "Elle date d'une version où la pause humour pouvait être passée. Ton rapport sur les manifestations, le travail, les appuis et la chronologie n'en dépend pas.",
+    bref: "Bullshitomètre passé · aucun indice calculé.",
+    corps: `<p>Aucun pourcentage, profil satirique ou croisement avec la distance n'a été calculé.
       <b>Tu peux revenir plus tard pour répondre aux treize questions.</b></p>`,
-    comprendre:"",
-    garder:"On peut discuter des absurdités du travail sans passer un test humoristique."
+    comprendre: "",
+    garder: "On peut discuter des absurdités du travail sans passer un test humoristique."
+  } : bsNonApplicable ? {
+    titre: "Le bullshitomètre",
+    q: "Ces situations ne concernent pas ton travail actuel.",
+    intro: "Tu as choisi « Pas concerné·e » pour les treize situations satiriques proposées. Aucun indice satirique, profil imaginaire ou classement dans la matrice n'est calculé : ce volet est non applicable.",
+    bref: "Bullshitomètre non applicable · aucune situation proposée ne te concernait, aucun indice ni classement calculé.",
+    corps: `<section class="rp-bs-score" aria-label="Volet satirique non applicable">
+        <p class="rp-bs-overline">Volet satirique · non applicable</p>
+        <h4>Aucun indice calculé</h4>
+        <p>Toutes tes réponses indiquent que ces situations ne s'appliquent pas à ton poste. Ce résultat n'est ni un score à 0 %, ni un classement en « absurdité basse », et il n'entre pas dans la jauge « Ton travail ».</p>
+      </section>
+      ${reculPanel}
+      ${reactionPanel}
+      ${reponsesBSDetails}`,
+    comprendre: comprendreBS,
+    garder: "L'absence de ces situations satiriques n'exclut pas d'autres contraintes : la suite regarde les six familles de risques du travail."
   } : {
-    titre:"Le bullshitomètre",
-    q:"Ton travail est-il absurde ? Et que devient ton rapport à ce travail ?",
-    intro:"Treize questions satiriques sur les réunions, les indicateurs, le flou, les livrables que personne ne lit et les tâches qui ne sont pas les tiennes. L'absurde compte comme une famille de la jauge de ton travail. Puis ta façon de le prendre, et une matrice pour mettre ces réponses en regard de la distance mentale et du sens. L'humour est volontaire ; la conclusion psychologique ne l'est pas.",
-    bref:`Indice satirique d'absurdité : ${bs.percent ?? "—"} % du barème maison. ${esc(bsEtude.title)}. Les axes ne sont pas des seuils cliniques.`,
-    corps:`<div class="rp-bs-duo">
+    titre: "Le bullshitomètre",
+    q: "Ton travail est-il absurde ? Et que devient ton rapport à ce travail ?",
+    intro: "Treize questions satiriques sur les réunions, les indicateurs, le flou, les livrables que personne ne lit et les tâches qui ne sont pas les tiennes. L'absurde compte comme une famille de la jauge de ton travail. Puis ta façon de le prendre, et une matrice pour mettre ces réponses en regard de la distance mentale et du sens. L'humour est volontaire ; la conclusion psychologique ne l'est pas.",
+    bref: `Indice satirique d'absurdité : ${bs.percent ?? "—"} % du barème maison. ${esc(bsEtude.title)}. Les axes ne sont pas des seuils cliniques.`,
+    corps: `<div class="rp-bs-duo">
       <section class="rp-bs-score" aria-label="Indice humoristique">
         <p class="rp-bs-overline">Service des absurdités administratives</p>
         <p class="rp-bs-pc">${bs.percent ?? "—"}<small> %</small></p>
@@ -570,8 +600,8 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
       <p>On croise deux axes qui ne mesurent pas la même chose : à la verticale, les choix satiriques ; à l'horizontale, la distance (B) ou les difficultés de sens (C3 et C5) déclarées sérieusement.</p>
       <div class="rp-bs-grille" role="group" aria-label="Quatre situations descriptives">
         <span></span><span class="h">Distance / sens peu marqués</span><span class="h">Distance ou sens marqués</span>
-        <span class="v">Absurdité haute</span>${grilleCase("hb",CASES.hb[0],CASES.hb[1],"g")}${grilleCase("hh",CASES.hh[0],CASES.hh[1],"o")}
-        <span class="v">Absurdité basse</span>${grilleCase("bb",CASES.bb[0],CASES.bb[1],"g")}${grilleCase("bh",CASES.bh[0],CASES.bh[1],"p")}
+        <span class="v">Absurdité haute</span>${grilleCase("hb", CASES.hb[0], CASES.hb[1], "g")}${grilleCase("hh", CASES.hh[0], CASES.hh[1], "o")}
+        <span class="v">Absurdité basse</span>${grilleCase("bb", CASES.bb[0], CASES.bb[1], "g")}${grilleCase("bh", CASES.bh[0], CASES.bh[1], "p")}
       </div>
       <article class="rp-bs-matrice-lecture">
         <p class="k">Dans tes réponses</p><h5>${esc(bsEtude.title)}</h5>
@@ -585,16 +615,9 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
     ${bsAngle ? `<section class="rp-bs-levier"><p class="k">Le thème satirique qui ressort le plus</p>
       <h4>${esc(bsAngle.title)}</h4><p>${esc(bsAngle.punch)}</p>
       <p><b>Question anti-bullshit :</b> ${esc(bsAngle.question)}</p></section>` : ""}
-    <details class="rp-bs-reponses"><summary>Retrouver mes ${bs.answers.length} réponses satiriques</summary>
-      <ol class="rp-items">${bs.answers.map(a=>`<li><span class="rp-id">${esc(a.id)}</span>
-      <span class="rp-q">${esc(a.question)}</span><span class="rp-a"><span>${esc(a.answer)}</span></span></li>`).join("")}</ol>
-    </details>`,
-    comprendre:pourComprendre("Du bullshit aux conditions de travail : ce qu'on peut vraiment conclure",
-      `<p>David Graeber (2018) a popularisé la notion de « bullshit jobs », qui critique les activités considérées comme inutiles par ceux qui les exercent. Soffia, Wood et Burchell (2022) trouvent une association entre le sentiment d'inutilité du travail et le mal-être, mais contestent les grandes conclusions causales et quantitatives de Graeber.</p>
-      <p>Dans les six familles de risques psychosociaux décrites par l'INRS, le sens et la qualité empêchée rejoignent les conflits de valeurs. Une activité absurde ou un indicateur inutile peut être une situation organisationnelle à discuter ; un score satirique ne prouve pas que le poste est objectivement inutile.</p>
-      <p>L'étude de Martin et collègues (2003) distingue plusieurs <b>usages de l'humour</b> associés différemment au bien-être. Bull-Out te demande maintenant comment tu as reçu ces questions sur le moment : amusement, malaise, impression de minimisation et recul ressenti. Ce retour ponctuel ne mesure ni ton usage habituel de l'humour, ni son éventuel effet protecteur sur ta santé.</p>
-      <p>Références : <a href="https://doi.org/10.1177/09500170211015067" target="_blank" rel="noopener">Soffia et al., 2022</a> ; <a href="https://doi.org/10.1016/S0092-6566(02)00534-2" target="_blank" rel="noopener">Martin et al., 2003</a> ; <a href="https://www.inrs.fr/risques/psychosociaux/facteurs-risques" target="_blank" rel="noopener">INRS</a>.`,chapLien(5)),
-    garder:"Ce qui fait rire mérite parfois une vraie question : quelle décision, quelle utilité, quels moyens et quel arbitrage ? La pièce suivante ajoute ce qui se passe autour de toi, et qui change la lecture."
+    ${reponsesBSDetails}`,
+    comprendre: comprendreBS,
+    garder: "Ce qui fait rire mérite parfois une vraie question : quelle décision, quelle utilité, quels moyens et quel arbitrage ? La pièce suivante ajoute ce qui se passe autour de toi, et qui change la lecture."
   };
   // ───────── V4 : le rapport se lit comme la formation, étape par étape (modèle psytest : fil d'Ariane, une question
   // par étape, « En bref » en mots, ce qui compte, puis les réponses repliées). Neuf étapes, dans l'ordre des chapitres.
@@ -692,7 +715,7 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
       intro: "Travailler fatigue, c'est normal. Ce qui use, c'est quand le repos ne répare plus : on ne décroche plus le soir, on dort mal, le week-end ne suffit plus.",
       n: nFatigue, mot: JAUGE_MOTS.fatigue[nFatigue],
       bref: `${cap(MOTS_RECUP[nRecup])}. Le soir, tu rumines ${freq("F1")} ; ton sommeil est perturbé ${freq("F2")}${conge && conge !== "pas de difficulté" ? ` ; en congé : ${conge}` : ""}. Avec l'épuisement (${niv(sr.A).mot}), ta fatigue est <b>${JAUGE_MOTS.fatigue[nFatigue]}</b>.`,
-      corps: `<div class="rp-duo"><div>${recupCorps(recupScore, ["F4", "F5", "F6"].reduce((n, id) => n + item(id).riskScore, 0))}<p class="rp-legende">Chaque barre résume trois questions, sur 12. Ni une quantité d'énergie, ni une mesure clinique.</p></div>
+      corps: `<div class="rp-duo"><div>${recupCorps(recupScore, ["F4", "F5", "F6"].reduce((n, id) => n + item(id).riskScore, 0))}<p class="rp-legende">Mal à récupérer résume deux questions (F1 et F2, sur 8) ; le corps en résume trois (F4 à F6, sur 12). Ni une quantité d'énergie, ni une mesure clinique.</p></div>
         <div>${carte(`Ce que tes réponses disent ${tag(sr.F)}`, `<p>${esc(sr.F.comment)}</p>`)}
         ${carte("Ce qui aide le plus", `<p>${nRecup >= 2 ? "Le détachement : un vrai temps sans penser au travail, protégé. Puis regarder ce qui, dans le travail, empêche de décrocher (messages du soir, urgences, dossiers sans fin)." : "Garder ce qui te permet de décrocher aujourd'hui : c'est une protection, pas un luxe."}</p>`, "fort")}</div></div>`,
       reponses: reponses(sr.F, sec.F, ratingLabels, r),
@@ -745,9 +768,9 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
     {
       id: "absurde", chap: 5, col: "travail", court: "L'absurde", approche: "Chapitre 5 · le bullshitomètre",
       q: "Ton travail a-t-il encore du sens ?",
-      intro: bs.skipped ? `${pageAbsurde.q} ${pageAbsurde.intro}` : pageAbsurde.intro,
-      n: nAbsurde, mot: scoreAbs ? scoreAbs.mot : "",
-      bref: bs.skipped ? pageAbsurde.bref : `${esc(bsEtude.title)}. ${esc(bsEtude.interpretation)}${qualiteEmpechee !== null && qualiteEmpechee >= 3 ? " Tu déclares aussi souvent ne pas pouvoir faire un travail de la qualité voulue (la qualité empêchée)." : ""}`,
+      intro: bs.skipped || bsNonApplicable ? `${pageAbsurde.q} ${pageAbsurde.intro}` : pageAbsurde.intro,
+      n: nAbsurde, mot: scoreAbs ? scoreAbs.mot : (bsNonApplicable ? "non applicable" : ""),
+      bref: bs.skipped || bsNonApplicable ? `${pageAbsurde.bref}${qualiteEmpechee !== null && qualiteEmpechee >= 3 ? " Tu déclares toutefois souvent ne pas pouvoir faire un travail de la qualité voulue (la qualité empêchée)." : ""}` : `${esc(bsEtude.title)}. ${esc(bsEtude.interpretation)}${qualiteEmpechee !== null && qualiteEmpechee >= 3 ? " Tu déclares aussi souvent ne pas pouvoir faire un travail de la qualité voulue (la qualité empêchée)." : ""}`,
       corps: pageAbsurde.corps,
       reponses: "",
       comprendre: pageAbsurde.comprendre,
@@ -799,13 +822,18 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
       comprendre: pourComprendre("Pourquoi commencer par le travail", `<p>Les recommandations de prévention (INRS) classent les actions : <b>primaire</b>, agir sur les causes (charge, organisation) ; <b>secondaire</b>, aider les personnes à faire face ; <b>tertiaire</b>, soigner et accompagner le retour. Les plus efficaces sur la durée sont primaires.</p><p><b>Si des difficultés persistent :</b> examine séparément les demandes, les aides et le retentissement sur ta santé. <b>Si la sécurité ou le fonctionnement se dégradent :</b> demande un avis de santé, sans attendre un nouveau score.</p>`, chapLien(9)),
       garder: "Une demande compte davantage quand elle laisse une trace, et quand tu sais à qui l'adresser."
     },
-    {
+    (() => {
+      const portes = (r.stakeholderRecommendations || []).filter((x) => x?.stakeholder);
+      const cartesPortes = portes.length
+        ? portes.map((x) => carte(esc(x.stakeholder.name), `<p class="rp-pourquoi">${esc(x.why)}</p><p><b>Son rôle :</b> ${esc(x.stakeholder.shortRole)}</p><p class="rp-phrase">« ${esc(x.stakeholder.script)} »</p><a href="agir.html${x.stakeholder.anchor}">Fiche détaillée</a>`, x.key === "emergency" ? "urgence" : "")).join("")
+        : carte("Point d'orientation", `<p class="rp-pourquoi">Si tu hésites sur le bon interlocuteur, un premier échange confidentiel en santé au travail ou avec ton médecin traitant reste possible.</p><a href="agir.html#aide">Voir tous les interlocuteurs</a>`);
+      return {
       id: "portes", chap: 11, col: "agir", court: "En parler, garder une trace", approche: "Chapitres 10 et 11 · les traces et les portes",
       q: "À qui en parler, et comment garder une trace ?",
       intro: "Chaque interlocuteur ouvre une porte différente : soin, santé au travail, arbitrage de la charge, appui collectif. Les informations médicales restent chez les soignants ; ton manager n'a pas à connaître tes scores. Ce qui protège, c'est d'avoir agi et de pouvoir le montrer : des faits, des dates, des demandes.",
       n: null, mot: "",
-      bref: `Proposés d'après tes réponses : ${esc(liste(r.stakeholderRecommendations.map((x) => minus(x.stakeholder.name))))}. ${faits.length ? `Ta trace peut s'appuyer sur ${faits.length} fait${faits.length > 1 ? "s" : ""} de travail et une demande : ${esc(demande)}.` : "Un journal de bord court suffit pour l'instant."}`,
-      corps: `<div class="rp-portes">${r.stakeholderRecommendations.map((x) => carte(esc(x.stakeholder.name), `<p class="rp-pourquoi">${esc(x.why)}</p><p><b>Son rôle :</b> ${esc(x.stakeholder.shortRole)}</p><p class="rp-phrase">« ${esc(x.stakeholder.script)} »</p><a href="agir.html${x.stakeholder.anchor}">Fiche détaillée</a>`, x.key === "emergency" ? "urgence" : "")).join("")}</div>
+      bref: `${portes.length ? `Proposés d'après tes réponses : ${esc(liste(portes.map((x) => minus(x.stakeholder.name))))}.` : "Un premier échange en santé au travail ou avec ton médecin traitant reste possible pour t'orienter."} ${faits.length ? `Ta trace peut s'appuyer sur ${faits.length} fait${faits.length > 1 ? "s" : ""} de travail et une demande : ${esc(demande)}.` : "Un journal de bord court suffit pour l'instant."}`,
+      corps: `<div class="rp-portes">${cartesPortes}</div>
         <p class="rp-urgences"><b>Toujours valable :</b> idées suicidaires, <a href="tel:3114">3114</a> (gratuit, 24 h/24). Danger immédiat : <a href="tel:15">15</a> ou <a href="tel:112">112</a>.</p>
         <h4 class="rp-h">Garder une trace</h4>
         <div class="rp-duo">${carte("Ce que tu écris", ul(["des faits de travail datés : volumes, délais, urgences, demandes contradictoires", "ce que tu as demandé, à qui, quand", "les réponses obtenues, ou leur absence"]), "fort")}
@@ -817,7 +845,8 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
       reponses: "",
       comprendre: pourComprendre("Ce que dit la loi, ce que peut le médecin du travail", `<p>L'employeur a une <b>obligation de sécurité</b> : il doit prévenir les risques pour la santé physique et mentale (article L4121-1 du Code du travail), en agissant d'abord sur l'organisation du travail (L4121-2). Une surcharge connue et laissée sans réponse peut suffire à engager sa responsabilité, même sans harcèlement.</p><p>Le médecin du travail est tenu au secret médical vis-à-vis de l'employeur. Tu peux le voir à ta demande, sans passer par ton manager. Ce n'est pas un conseil juridique personnalisé : un représentant du personnel, l'inspection du travail ou un avocat peuvent t'aider.</p>`, chapLien(11)),
       garder: "Garde ce rapport et refais le questionnaire dans deux à quatre semaines : c'est la trajectoire qui compte."
-    }
+      };
+    })()
   ];
   // Le rapport suit les trois jauges : le travail d'abord (l'exposition), puis ta fatigue, puis ce que ça change, puis agir.
   const ORDRE = ["balance", "retour", "absurde", "rps", "fatigue", "autour", "signes", "plan", "portes"];
@@ -829,7 +858,7 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
       manqueRessource.riskScore >= 3 ? `Retrouver une aide : ${RESSOURCES[manqueRessource.id][0].toLowerCase()}. La question à poser : « ${Q_RESSOURCE[manqueRessource.id]} »` : nD >= 2 ? "Liste ce qui t'est demandé cette semaine, et demande ce qu'on retire, reporte ou simplifie." : "Garde ce qui t'aide aujourd'hui : c'est ce qui rend la charge tenable."],
     retour: [`${pesee2.penche > 0 ? "Tu donnes plus que tu ne reçois en estime, en équité, en salaire ou en perspectives. Quand ce déséquilibre dure, il use." : "L'échange tient : ce que tu donnes trouve un retour."}${surEngage !== null && surEngage >= 13 ? " Avoir du mal à refuser ou à décrocher entretient le déséquilibre." : ""}`,
       manqueRetour.length ? `Prépare des faits pour parler ${liste(manqueRetour.map((m) => m.replace(/^le /, "du ").replace(/^les /, "des ").replace(/^la /, "de la ")))} : ce que tu as fait, depuis quand, avec quel résultat.` : surEngage !== null && surEngage >= 13 ? "Choisis une demande à refuser ou à reporter cette semaine, et observe ce qui se passe." : "Note ce qui a été reconnu ces dernières semaines : c'est ce qui entretient l'échange."],
-    absurde: [nAbsurde === null ? "Tu n'as pas répondu au bullshitomètre : cette case reste vide, sans conséquence sur le reste." : nAbsurde >= 2 ? "Une partie de ton travail te paraît inutile ou empêchée. Faire des choses qui ne servent à rien use autant que la surcharge : l'effort perd son sens." : "L'absurde reste limité dans ton travail. Le recul et l'humour aident, tant qu'ils ne cachent pas une vraie question.",
+    absurde: [nAbsurde === null ? (bsNonApplicable ? "Aucune des situations du bullshitomètre ne te concernait : cette case reste non applicable, sans conséquence sur le reste." : "Tu n'as pas répondu au bullshitomètre : cette case reste vide, sans conséquence sur le reste.") : nAbsurde >= 2 ? "Une partie de ton travail te paraît inutile ou empêchée. Faire des choses qui ne servent à rien use autant que la surcharge : l'effort perd son sens." : "L'absurde reste limité dans ton travail. Le recul et l'humour aident, tant qu'ils ne cachent pas une vraie question.",
       nAbsurde !== null && nAbsurde >= 2 ? "Choisis une tâche qui te paraît inutile et demande à quoi elle sert, pour qui, et ce qui se passerait sans elle." : "Si une tâche te paraît inutile, pose simplement la question de son utilité."],
     rps: [famillesAllumees.length ? "Ces familles décrivent le travail, pas toi : on peut y être exposé·e sans être usé·e. Plusieurs familles en même temps, et qui durent, comptent davantage." : "Rien ne ressort nettement. Une ou deux questions par thème ne voient pas tout : une situation rare mais grave compte quand même.",
       violences ? "Note les faits (dates, mots, témoins) et parles-en à un interlocuteur sûr : médecin du travail, représentants du personnel." : famillesAllumees.length ? "Décris une situation datée liée à la famille qui ressort le plus, et cherche à qui l'adresser." : "Rien de plus à faire ici. Une situation grave se traite pour elle-même, quand elle arrive."],
@@ -919,7 +948,7 @@ function composer({ result: r, sections, strengthPart, exchangePart, temporalPar
         { l: "La charge", n: nD, mot: QUANT[nD], aller: "balance" },
         { l: "L'aide que tu reçois", n: nManque, mot: ["présente", "un peu juste", "rare", "très rare"][nManque], aller: "balance" },
         { l: "Le retour sur tes efforts", n: Math.min(nEffort, 3 - nRetour), mot: ["bon", "un peu juste", "insuffisant", "très insuffisant"][Math.min(nEffort, 3 - nRetour)], aller: "retour" },
-        { l: "L'absurde", n: nAbsurde, mot: nAbsurde === null ? "non renseigné" : NIVMOTS[nAbsurde], aller: "absurde" }
+        { l: "L'absurde", n: nAbsurde, mot: nAbsurde === null ? (bsNonApplicable ? "non applicable" : "non renseigné") : NIVMOTS[nAbsurde], aller: "absurde" }
       ],
       phrase: tire >= 2 ? `Ton travail pèse ${JAUGE_MOTS.travail[tire]}, surtout ${enTete(tireListe, tire)}.` : tire === 1 ? `À surveiller, surtout ${enTete(tireListe, tire)}, sans peser fort.` : "Ton travail ne pèse pas fort dans tes réponses." },
     { id: "fatigue", partie: "partie-fatigue", k: "Ta fatigue", n: nFatigue, mot: JAUGE_MOTS.fatigue[nFatigue], q: "Le repos répare-t-il encore ?",

@@ -664,18 +664,21 @@
     const gauge = (value) => `<span class="gauge" aria-hidden="true">${[1, 2, 3, 4].map((k) => `<i class="${k <= value ? "on" : ""}"></i>`).join("")}</span>`;
     const choices = ratingLabels.map((label, value) => {
       const text = label.replace(/^\d+\s*-\s*/, "");
-      return `<label class="choice"><input type="radio" name="${name}" value="${value}" required><span class="opt"><kbd class="opt-k" aria-hidden="true">${value}</kbd><span class="opt-t">${text.charAt(0).toUpperCase()}${text.slice(1)}</span>${gauge(value)}</span></label>`;
+      return `<label class="choice"><input type="radio" name="${name}" value="${value}" data-key="${value}" required><span class="opt"><kbd class="opt-k" aria-hidden="true">${value}</kbd><span class="opt-t">${text.charAt(0).toUpperCase()}${text.slice(1)}</span>${gauge(value)}</span></label>`;
     }).join("");
     item.insertAdjacentHTML("beforeend", `<fieldset class="choices choices-5" role="radiogroup" aria-labelledby="${name}-label">${choices}</fieldset>`);
     return item;
   }
 
-  // Question à choix (bullshitomètre) : quatre réponses rédigées, touches 1 à 4.
+  // Question à choix (bullshitomètre, réactions, temporalité) : touche affichée devant chaque choix.
   function createChoiceQuestion(section, question, index) {
     const name = `${section.id}${index + 1}`;
     const item = questionShell(name, question.text);
     if (question.sub) item.querySelector(".q-head").insertAdjacentHTML("beforeend", `<p class="q-sub">${question.sub}</p>`);
-    const choices = question.options.map((option, value) => `<label class="choice"><input type="radio" name="${name}" value="${value}" required><span class="opt"><kbd class="opt-k" aria-hidden="true">${section.id === "T" && index === 3 ? value : value + 1}</kbd><span class="opt-t">${option.text}</span></span></label>`).join("");
+    const choices = question.options.map((option, value) => {
+      const shortcut = section.id === "T" && index === 3 ? String(value) : String(value + 1);
+      return `<label class="choice"><input type="radio" name="${name}" value="${value}" data-key="${shortcut}" required><span class="opt"><kbd class="opt-k" aria-hidden="true">${shortcut}</kbd><span class="opt-t">${option.text}</span></span></label>`;
+    }).join("");
     const choicesClass = section.id === "HR" ? "choices choices-humor" : section.id === "BS" || section.id === "RA" ? "choices choices-4 choices-retrait" : "choices choices-4";
     item.insertAdjacentHTML("beforeend", `<fieldset class="${choicesClass}" role="radiogroup" aria-labelledby="${name}-label">${choices}</fieldset>${section.id === "BS" ? `<input type="radio" name="${name}" value="skip" hidden aria-hidden="true" tabindex="-1">` : ""}`);
     return item;
@@ -687,7 +690,7 @@
     const choices = [
       { label: "Non", value: "no", key: "N" },
       { label: "Oui", value: "yes", key: "O" }
-    ].map((choice) => `<label class="choice"><input type="radio" name="${name}" value="${choice.value}" required><span class="opt"><kbd class="opt-k" aria-hidden="true">${choice.key}</kbd><span class="opt-t">${choice.label}</span></span></label>`).join("");
+    ].map((choice) => `<label class="choice"><input type="radio" name="${name}" value="${choice.value}" data-key="${choice.key.toLowerCase()}" required><span class="opt"><kbd class="opt-k" aria-hidden="true">${choice.key}</kbd><span class="opt-t">${choice.label}</span></span></label>`).join("");
     item.insertAdjacentHTML("beforeend", `<fieldset class="choices choices-2" role="radiogroup" aria-labelledby="${name}-label">${choices}</fieldset>`);
     if (prefix === "alert") {
       // Ces réponses appellent des orientations distinctes ; ce questionnaire ne gradue pas l'urgence.
@@ -699,6 +702,20 @@
       item.insertAdjacentHTML("beforeend", `<div class="q-safety" role="alert" hidden><p><b>Cette réponse mérite une attention particulière.</b> ${messages[index]}</p><p class="q-safety-next">Tu peux continuer le questionnaire si tu le souhaites.</p></div>`);
     }
     return item;
+  }
+
+  function findShortcutInput(item, rawKey) {
+    if (!item || typeof rawKey !== "string") return null;
+    const key = rawKey.trim().toLowerCase();
+    if (!key) return null;
+    const inputs = [...item.querySelectorAll("input[type='radio']")].filter((input) => input.value !== "skip");
+    const keyOf = (input) => (input.dataset?.key || input.closest?.(".choice")?.querySelector?.(".opt-k")?.textContent || "").trim().toLowerCase();
+    const matched = inputs.find((input) => keyOf(input) === key);
+    if (matched) return matched;
+    if (inputs.length === 2 && !inputs.some((input) => keyOf(input) === "1" || keyOf(input) === "2")) {
+      return key === "1" ? inputs[0] : key === "2" ? inputs[1] : null;
+    }
+    return null;
   }
 
   let currentPart = 0;
@@ -817,7 +834,7 @@
       }
     });
 
-    // Clavier : 0 à 4 répondent, N ou O pour non ou oui, flèches pour revenir ou avancer, Entrée pour continuer.
+    // Clavier : chaque touche correspond au repère affiché devant la réponse (0–4, 1–5, 1–6, N/O), flèches pour revenir ou avancer, Entrée pour continuer.
     document.addEventListener("keydown", (event) => {
       if (document.querySelector("#questionnaire")?.hidden || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.target.closest?.("input[type='text'], input[type='file'], textarea, select, summary, a, [contenteditable]")) return;
@@ -831,13 +848,7 @@
         return;
       }
       if (!item) return;
-      const key = event.key.toLowerCase();
-      const inputs = [...item.querySelectorAll("input[type='radio']")].filter((input) => input.value !== "skip");
-      let target = null;
-      if (inputs.length === 5 && /^[0-4]$/.test(key)) target = inputs[Number(key)];
-      if (inputs.length === 4 && /^[1-4]$/.test(key)) target = inputs[Number(key) - 1];
-      if (inputs.length === 6 && /^[1-6]$/.test(key)) target = inputs[Number(key) - 1];
-      if (inputs.length === 2) target = key === "n" || key === "1" ? inputs[0] : key === "o" || key === "2" ? inputs[1] : null;
+      const target = findShortcutInput(item, event.key);
       if (!target) return;
       event.preventDefault();
       target.checked = true;
@@ -1004,7 +1015,7 @@
       dialog.innerHTML = `<div class="stack"><p class="eyebrow">Avant de commencer · ${total} questions proposées, environ 15 à 20 minutes</p>`
         + `<h2 id="start-title">Quatre conseils pour bien répondre</h2>`
         + `<ol class="start-tips">${START_TIPS.map(([h, p]) => `<li><b>${h}</b> <span>${p}</span></li>`).join("")}</ol>`
-        + `<div class="start-kbd only-fine"><span class="start-kbd-ic" aria-hidden="true">⌨</span><p><b>Tu peux répondre au clavier, sans la souris.</b> Le chiffre affiché devant chaque réponse est sa touche : <kbd>0</kbd> à <kbd>4</kbd> pour les fréquences (<kbd>1</kbd> à <kbd>4</kbd> dans le bullshitomètre), <kbd>N</kbd> ou <kbd>O</kbd> pour non ou oui. La question suivante arrive seule ; <kbd>←</kbd> revient en arrière, <kbd>→</kbd> avance.</p></div>`
+        + `<div class="start-kbd only-fine"><span class="start-kbd-ic" aria-hidden="true">⌨</span><p><b>Tu peux répondre au clavier, sans la souris.</b> Le chiffre affiché devant chaque réponse est sa touche : <kbd>0</kbd> à <kbd>4</kbd> pour les fréquences (<kbd>1</kbd> à <kbd>5</kbd> ou <kbd>1</kbd> à <kbd>6</kbd> pour les autres choix), <kbd>N</kbd> ou <kbd>O</kbd> pour non ou oui. La question suivante arrive seule ; <kbd>←</kbd> revient en arrière, <kbd>→</kbd> avance.</p></div>`
         + (document.documentElement.dataset.memoire === "active"
           ? `<div class="start-note"><p><b>Tes réponses sont gardées dans ce navigateur</b>, sur cet appareil : tu peux fermer la page et reprendre plus tard. Rien n'est envoyé. Pour changer d'appareil, « Enregistrer ma progression », sous les questions, télécharge un fichier. Sur un appareil partagé, « Tout effacer de ce navigateur » quand tu as fini.</p></div>`
           : `<div class="start-note"><p><b>Ce navigateur ne garde pas tes réponses.</b> Si tu fermes ou recharges la page, elles sont perdues. Pour t'arrêter, « Enregistrer ma progression », sous les questions, télécharge un fichier.</p></div>`)
@@ -1516,17 +1527,6 @@
       addRecommendation("generalPractitioner", "À envisager si la perte de fonctionnement dépasse le travail.");
     }
 
-    if (profile.key === "protected" && recommendations.length === 0 && contextYes.size === 0) {
-      addRecommendation("manager", "Peu de difficultés déclarées : maintenir la clarté, les priorités et les protections existantes.");
-      addRecommendation("occupationalNurse", "Question santé-travail ou prévention : premier échange possible.");
-      addRecommendation("occupationalDoctor", "Question d'aménagement ou de prévention : avis santé-travail possible.");
-    }
-
-    if (recommendations.length === 0 && contextYes.size === 0) {
-      addRecommendation("occupationalNurse", "Premier échange possible si tu hésites sur le bon interlocuteur.");
-      addRecommendation("manager", "Maintenir la clarté de charge et d'arbitrage.");
-    }
-
     if (contextYes.has("harassment")) {
       addRecommendation("occupationalDoctor", "Contexte de harcèlement, humiliations ou violences : prévention santé-travail et confidentialité médicale.");
       addRecommendation("generalPractitioner", "Retentissement santé possible en contexte de violence ou harcèlement.");
@@ -1570,9 +1570,34 @@
       addRecommendation("psychologist", "Soutien pour clarifier la situation et préparer des limites.");
       addRecommendation("cse", "Appui possible selon le contexte relationnel et la confidentialité souhaitée.");
     }
+    if (contextYes.has("wantToLeave")) {
+      addRecommendation("occupationalDoctor", "Envie de partir déclarée : échange confidentiel possible sur le lien santé-travail et les options d'aménagement.");
+      addRecommendation("occupationalNurse", "Envie de partir : premier point confidentiel santé-travail et orientation possible.");
+      addRecommendation("psychologist", "Envie de partir : espace utile pour clarifier ce qui pèse et ce que tu souhaites avant une décision.");
+    }
 
     // Ne pas pousser automatiquement vers la hiérarchie en cas de violence ou peur de parler.
-    const selected = recommendations.filter((recommendation) => !(["manager"].includes(recommendation.key) && (contextYes.has("harassment") || contextYes.has("fearToSpeak")))).slice(0, 5).map((recommendation) => ({
+    const avoidManager = contextYes.has("harassment") || contextYes.has("fearToSpeak");
+    const filtered = recommendations.filter((recommendation) => !(recommendation.key === "manager" && avoidManager));
+
+    // Repli explicite : aucun profil valide ne doit aboutir à une liste vide d'interlocuteurs.
+    if (filtered.length === 0) {
+      if (profile?.key === "protected" && contextYes.size === 0) {
+        filtered.push(
+          { key: "manager", why: "Peu de difficultés déclarées : maintenir la clarté, les priorités et les protections existantes." },
+          { key: "occupationalNurse", why: "Question santé-travail ou prévention : premier échange possible." },
+          { key: "occupationalDoctor", why: "Question d'aménagement ou de prévention : avis santé-travail possible." }
+        );
+      } else {
+        filtered.push({ key: "occupationalNurse", why: "Premier échange possible si tu hésites sur le bon interlocuteur." });
+        if (!avoidManager) {
+          filtered.push({ key: "manager", why: "Maintenir la clarté de charge et d'arbitrage." });
+        }
+        filtered.push({ key: "occupationalDoctor", why: "Question d'aménagement ou de prévention : avis santé-travail confidentiel possible." });
+      }
+    }
+
+    const selected = filtered.slice(0, 5).map((recommendation) => ({
       ...recommendation,
       stakeholder: stakeholders[recommendation.key]
     }));
@@ -1764,12 +1789,12 @@
       });
     }
     const dims = Object.fromEntries(keys.map((key) =>
-      [key, max[key] ? Math.round(100 * score[key] / max[key]) : 0]));
+      [key, max[key] ? Math.round(100 * score[key] / max[key]) : null]));
     // L'indice général et la barre « absurdité globale » décrivent la même quantité.
     // Si aucune question ne concerne la personne, il n'y a rien à mesurer.
     const percent = concerned ? dims.absurd : null;
     const profil = percent === null ? null : BS.profils[percent < 25 ? 0 : percent < 50 ? 1 : percent < 75 ? 2 : 3];
-    const classements = keys.filter((key) => key !== "absurd")
+    const classements = keys.filter((key) => key !== "absurd" && Number.isFinite(dims[key]))
       .sort((a, b) => dims[b] - dims[a]);
     const dominantTheme = classements.length && dims[classements[0]] > 0 ? classements[0] : null;
     const highlights = answers.filter((a) => a.poidsAbsurde >= 3)
@@ -1846,7 +1871,12 @@
       ? result.topItems.map((item) => `- ${item.humanLabel} (${item.id}) : ${item.question} Score : ${item.riskScore}/4. ${item.interpretation}`)
       : ["- Aucun item à 3 ou 4."];
     const actionLines = result.actions.map((action) => `- ${action.title} : ${action.text}`);
-    const stakeholderLines = result.stakeholderRecommendations.map((recommendation) => `- ${recommendation.stakeholder.name} : ${recommendation.why}`);
+    const stakeholderLines = (result.stakeholderRecommendations || [])
+      .filter((recommendation) => recommendation?.stakeholder)
+      .map((recommendation) => `- ${recommendation.stakeholder.name} : ${recommendation.why}`);
+    if (!stakeholderLines.length) {
+      stakeholderLines.push("- Point d'orientation : un premier échange avec le service de santé au travail ou ton médecin traitant reste possible.");
+    }
     const contextLines = result.contextAnswers.filter((answer) => answer.yes).map((answer) => `- ${answer.label}`);
     const collectiveLine = result.contextAnswers.some((answer) => answer.id === "collectiveSignal" && answer.yes)
       ? "Le signal peut aussi être collectif : plusieurs personnes semblent touchées."
@@ -1890,7 +1920,11 @@
       ...(result.temporalAnswers || []).map((answer) => `- ${answer.question} : ${answer.answer}`),
       "Ces repères décrivent la situation, ils ne prouvent pas son origine.",
       "",
-      result.bullshit.skipped ? "Bullshitomètre : partie passée (ancienne sauvegarde), aucun indice calculé." : `Bullshitomètre (hors score) : indice satirique interne ${result.bullshit.percent} %${!result.hasAlert && !(result.sectionScores.A >= 13 && result.sectionScores.F >= 13) && result.bullshit.profil ? ` (${result.bullshit.profil.titre})` : ""}`,
+      result.bullshit.skipped
+        ? "Bullshitomètre : partie passée (ancienne sauvegarde), aucun indice calculé."
+        : result.bullshit.percent === null
+          ? "Bullshitomètre (hors score) : non applicable (aucune situation concernée), aucun indice calculé."
+          : `Bullshitomètre (hors score) : indice satirique interne ${result.bullshit.percent} %${!result.hasAlert && !(result.sectionScores.A >= 13 && result.sectionScores.F >= 13) && result.bullshit.profil ? ` (${result.bullshit.profil.titre})` : ""}`,
       "",
       "Éléments de contexte signalés :",
       ...(contextLines.length ? contextLines : ["- Aucun élément de contexte particulier signalé dans cette section."]),
@@ -2251,12 +2285,14 @@
     form.addEventListener("reset", invalidateReport);
     form.addEventListener("bullout:restored", () => {
       invalidateReport();
+      form.querySelectorAll(".q-safety").forEach((box) => { box.hidden = true; });
+      if (formError) formError.hidden = true;
       form.querySelectorAll(".question-item").forEach(item => {
         item.classList.toggle("is-answered", Boolean(item.querySelector("input:checked")));
         item.classList.remove("is-missing");
       });
       const firstMissing = parts.findIndex(part => partStats(part).done < partStats(part).total);
-      showPart(firstMissing < 0 ? 0 : firstMissing, false);
+      showPart(firstMissing < 0 ? Math.max(0, parts.length - 1) : firstMissing, false);
       updateProgress();
     });
 
@@ -2335,7 +2371,8 @@
     getTemporalAnswers,
     calculateResults,
     buildActionPlans,
-    buildResultText
+    buildResultText,
+    findShortcutInput
   };
 
 })();

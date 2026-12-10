@@ -52,9 +52,11 @@ function banc(SEED) {
     api.bullshitPart.questions.forEach((q, i) => d["BS" + (i + 1)] = skipBS ? "skip" : k % 9 === 5 ? q.options.findIndex((o) => !o.w) : Math.floor(rnd() * q.options.length));
     api.humorReactionPart.questions.forEach((_, i) => d["HR" + (i + 1)] = skipBS ? 5 : Math.floor(rnd() * 6));
     (api.absurdeReactionPart?.questions || []).forEach((_, i) => d["RA" + (i + 1)] = skipBS ? 4 : Math.floor(rnd() * 5));
-    let res, html; const eng = debugApi(d);
-    try { res = eng.calculateResults(); if (res) { res.plans = eng.buildActionPlans(res); eng.buildResultText(res); } } catch (e) { (pb["moteur: " + e.message] ||= []).push(k); continue; }
+    let res, html, txtCopie; const eng = debugApi(d);
+    try { res = eng.calculateResults(); if (res) { res.plans = eng.buildActionPlans(res); txtCopie = eng.buildResultText(res); } } catch (e) { (pb["moteur: " + e.message] ||= []).push(k); continue; }
     if (!res) { (pb["résultat null"] ||= []).push(k); continue; }
+    if (!res.stakeholderRecommendations.length) (pb["C4 recommandation vide"] ||= []).push(k);
+    if (/\bnull\s*%|\bundefined\b|\bNaN\b/.test(txtCopie || "")) (pb["C5 texte copié invalide"] ||= []).push(k);
     try { html = composer({ result: res, sections: api.sections, strengthPart: api.strengthPart, exchangePart: api.exchangePart, temporalPart: api.temporalPart, bullshitPart: api.bullshitPart, bsDims: [["meeting", "R"]], ratingLabels: labels }); }
     catch (e) { (pb["rapport: " + e.message.slice(0, 120)] ||= []).push(k); continue; }
     const txt = html.replace(/<[^>]+>/g, " ");
@@ -66,6 +68,7 @@ function banc(SEED) {
       if (nj !== nf) (pb["jauge ≠ thème le plus lourd : " + c.match(/class="k"[^>]*>([^<]+)/)[1]] ||= []).push(k); }
     if (res.hasAlert && !/3114|professionnel de santé|avis médical/.test(html)) (pb["alerte sans conseil"] ||= []).push(k);
     if (!res.hasAlert && /class="rp-securite"/.test(html)) (pb["sécurité sans alerte"] ||= []).push(k);
+    if (res.bullshit && !res.bullshit.skipped && res.bullshit.percent === null && /class="rp-bs-satire"/.test(html)) (pb["C5 bloc satire vide"] ||= []).push(k);
   }
   return pb;
 

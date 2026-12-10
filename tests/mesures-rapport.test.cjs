@@ -868,7 +868,8 @@ test("une abstention explicite HR3 est conservée lors de l'import v9", () => {
 test("les six réponses au ressenti humoristique sont lisibles sur mobile et accessibles au clavier", () => {
   const js = read("script.js"), css = read("charte.css");
   assert.match(js,/section.id === "HR" \? "choices choices-humor"/);
-  assert.match(js,/inputs.length === 6 && \/\^\[1-6\]\$\/.test\(key\)/);
+  assert.match(js,/function findShortcutInput\(item, rawKey\)/);
+  assert.match(js,/data-key="\$\{shortcut\}"/);
   assert.match(css,/\.choices-humor \{ grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
   assert.match(css,/@media \(max-width: 620px\)[\s\S]*?\.choices-humor/);
   assert.match(css,/\.choices-humor \.choice:last-child \{ grid-column: 1 \/ -1/);
@@ -1263,3 +1264,199 @@ test("remarques de formation (2026-12-03) : qualité empêchée, six familles, t
   assert.match(js, /fo-pager fo-pager-chap/);
   assert.match(js, /<details class="fo-pause">/);
 });
+
+test("audit C1 : les raccourcis clavier sélectionnent la touche affichée pour chaque type de question", () => {
+  const makeItem = (specs) => {
+    const inputs = specs.map(({ value, key, hidden }) => ({
+      value: String(value),
+      dataset: key !== undefined ? { key: String(key) } : {},
+      closest: hidden ? () => null : () => ({ querySelector: () => ({ textContent: String(key) }) })
+    }));
+    return { querySelectorAll: () => inputs };
+  };
+  // Fréquences (A–F, G, R, RPS) et T4 : touches 0 à 4.
+  const freq = makeItem([0, 1, 2, 3, 4].map((v) => ({ value: v, key: v })));
+  for (const k of ["0", "1", "2", "3", "4"]) {
+    assert.equal(api.findShortcutInput(freq, k)?.value, k);
+  }
+  assert.equal(api.findShortcutInput(freq, "5"), null);
+  // Bullshitomètre (5 options + skip caché) et RA (5 options) : touches 1 à 5 (5 = Pas concerné·e / Ne pas répondre).
+  const bsItem = makeItem([
+    ...[0, 1, 2, 3, 4].map((v) => ({ value: v, key: v + 1 })),
+    { value: "skip", hidden: true }
+  ]);
+  for (let i = 0; i < 5; i += 1) {
+    assert.equal(api.findShortcutInput(bsItem, String(i + 1))?.value, String(i));
+  }
+  assert.equal(api.findShortcutInput(bsItem, "0"), null);
+  assert.equal(api.findShortcutInput(bsItem, "6"), null);
+  // Réaction humour (HR) et durée/évolution (T1–T3) : touches 1 à 6.
+  const six = makeItem([0, 1, 2, 3, 4, 5].map((v) => ({ value: v, key: v + 1 })));
+  for (let i = 0; i < 6; i += 1) {
+    assert.equal(api.findShortcutInput(six, String(i + 1))?.value, String(i));
+  }
+  assert.equal(api.findShortcutInput(six, "0"), null);
+  assert.equal(api.findShortcutInput(six, "7"), null);
+  // Oui / Non (contexte et alertes) : N / O (insensible à la casse) et repli 1 / 2.
+  const yn = makeItem([{ value: "no", key: "n" }, { value: "yes", key: "o" }]);
+  assert.equal(api.findShortcutInput(yn, "n")?.value, "no");
+  assert.equal(api.findShortcutInput(yn, "N")?.value, "no");
+  assert.equal(api.findShortcutInput(yn, "o")?.value, "yes");
+  assert.equal(api.findShortcutInput(yn, "O")?.value, "yes");
+  assert.equal(api.findShortcutInput(yn, "1")?.value, "no");
+  assert.equal(api.findShortcutInput(yn, "2")?.value, "yes");
+  assert.equal(api.findShortcutInput(yn, "0"), null);
+  // Les indications affichées mentionnent les plages 1 à 5 et 1 à 6.
+  assert.match(read("test.html"), /<kbd>1<\/kbd> à <kbd>5<\/kbd> ou <kbd>1<\/kbd> à <kbd>6<\/kbd>/);
+  assert.match(read("script.js"), /<kbd>1<\/kbd> à <kbd>5<\/kbd> ou <kbd>1<\/kbd> à <kbd>6<\/kbd>/);
+});
+
+test("audit C3 : les barres « Mal à récupérer » (/8) et « Le corps » (/12) utilisent les mêmes unités, seuils et couleurs", () => {
+  const cas = [
+    { F1: 0, F2: 1, F4: 0, F5: 1, F6: 1, recText: "1/8", recCoul: "#1d5c50", corpsText: "2/12", corpsCoul: "#1d5c50" },
+    { F1: 3, F2: 0, F4: 2, F5: 1, F6: 1, recText: "3/8", recCoul: "#d9a21b", corpsText: "4/12", corpsCoul: "#d9a21b" },
+    { F1: 3, F2: 2, F4: 3, F5: 2, F6: 2, recText: "5/8", recCoul: "#e8794f", corpsText: "7/12", corpsCoul: "#e8794f" },
+    { F1: 4, F2: 4, F4: 4, F5: 4, F6: 3, recText: "8/8", recCoul: "#a8401c", corpsText: "11/12", corpsCoul: "#a8401c" }
+  ];
+  for (const c of cas) {
+    const data = completeAnswers({ overrides: { F1: c.F1, F2: c.F2, F3: 0, F4: c.F4, F5: c.F5, F6: c.F6 } });
+    const eng = debugApi(data);
+    const res = eng.calculateResults();
+    res.plans = eng.buildActionPlans(res);
+    const html = pageDuRapport(composer({
+      result: res, sections: api.sections, strengthPart: api.strengthPart, exchangePart: api.exchangePart,
+      temporalPart: api.temporalPart, bullshitPart: api.bullshitPart, bsDims: [["meeting", "Réunionite"]], ratingLabels
+    }), "fatigue");
+    assert.match(html, new RegExp(`Mal à récupérer[\\s\\S]*?${c.recText}[\\s\\S]*?fill="${c.recCoul}"`));
+    assert.match(html, new RegExp(`Le corps[\\s\\S]*?${c.corpsText}[\\s\\S]*?fill="${c.corpsCoul}"`));
+    assert.match(html, new RegExp(`mal à récupérer ${c.F1 + c.F2} sur 8 et signaux du corps ${c.F4 + c.F5 + c.F6} sur 12`));
+    assert.match(html, /Mal à récupérer résume deux questions \(F1 et F2, sur 8\) ; le corps en résume trois \(F4 à F6, sur 12\)/);
+  }
+});
+
+test("audit C4 : aucun profil valide n'aboutit à une recommandation d'interlocuteurs vide (dont « envie de partir » isolée)", () => {
+  // Profil fictif bas avec uniquement context8 (wantToLeave = oui) : auparavant retournait [].
+  const basWantToLeave = completeAnswers({ overrides: { context8: "yes" } });
+  const engBas = debugApi(basWantToLeave);
+  const resBas = engBas.calculateResults();
+  resBas.plans = engBas.buildActionPlans(resBas);
+  assert.ok(resBas.stakeholderRecommendations.length > 0, "wantToLeave isolée doit proposer des interlocuteurs");
+  assert.ok(resBas.stakeholderRecommendations.some((r) => r.key === "occupationalDoctor"));
+  const texteBas = engBas.buildResultText(resBas);
+  assert.match(texteBas, /Interlocuteurs potentiellement utiles :\n- /);
+  const portesBas = pageDuRapport(composer({
+    result: resBas, sections: api.sections, strengthPart: api.strengthPart, exchangePart: api.exchangePart,
+    temporalPart: api.temporalPart, bullshitPart: api.bullshitPart, bsDims: [["meeting", "Réunionite"]], ratingLabels
+  }), "portes");
+  assert.doesNotMatch(portesBas, /Proposés d'après tes réponses : \./);
+  assert.doesNotMatch(portesBas, /<div class="rp-portes"><\/div>/);
+
+  // Profil fictif modéré (scores à 8/24, tous < 13) + wantToLeave seul.
+  const modere = completeAnswers({
+    overrides: { A1: 2, A2: 2, A3: 2, A4: 2, D1: 2, D2: 2, D3: 2, D4: 2, context8: "yes" }
+  });
+  const resModere = debugApi(modere).calculateResults();
+  assert.ok(resModere.stakeholderRecommendations.length > 0);
+
+  // Climat risqué (fearToSpeak + wantToLeave) : jamais de manager, jamais vide.
+  const risque = completeAnswers({ overrides: { context7: "yes", context8: "yes" } });
+  const resRisque = debugApi(risque).calculateResults();
+  assert.ok(resRisque.stakeholderRecommendations.length > 0);
+  assert.equal(resRisque.stakeholderRecommendations.some((r) => r.key === "manager"), false);
+
+  // Repli défensif dans le rapport et le texte copié si stakeholderRecommendations était vide.
+  const f = fixture(0);
+  f.result.stakeholderRecommendations = [];
+  const portesRepli = pageDuRapport(composer(f), "portes");
+  assert.match(portesRepli, /Point d'orientation/);
+  assert.doesNotMatch(portesRepli, /<div class="rp-portes"><\/div>/);
+  assert.match(api.buildResultText(f.result), /Point d'orientation/);
+});
+
+test("audit C5 : un ensemble « Pas concerné·e » est rendu comme non applicable sans bloc vide ni classement artificiel", () => {
+  const toutPasConcerne = Object.fromEntries(Array.from({ length: 13 }, (_, i) => [`BS${i + 1}`, 4]));
+  const eng = debugApi(completeAnswers({ overrides: toutPasConcerne }));
+  const res = eng.calculateResults();
+  res.plans = eng.buildActionPlans(res);
+  assert.equal(res.bullshit.skipped, false);
+  assert.equal(res.bullshit.concerned, 0);
+  assert.equal(res.bullshit.percent, null);
+  assert.equal(res.bullshit.profil, null);
+  assert.equal(res.bullshit.matrix, null);
+  assert.equal(res.bullshit.dims.absurd, null);
+  assert.equal(res.lectureAbsurde.score.n, null);
+  assert.equal(res.lectureAbsurde.score.mot, "non applicable");
+  assert.equal(res.lectureAbsurde.score.lignes.length, 0);
+
+  const texte = eng.buildResultText(res);
+  assert.match(texte, /Bullshitomètre \(hors score\) : non applicable/);
+  assert.doesNotMatch(texte, /null\s*%/);
+
+  const bsDims = [
+    ["meeting", "Réunionite"],
+    ["dashboard", "Dashboardologie"],
+    ["ghost", "Contribution fantôme"],
+    ["notmine", "Pas ton boulot"],
+    ["absurd", "Absurdité globale"]
+  ];
+  const html = composer({
+    result: res, sections: api.sections, strengthPart: api.strengthPart, exchangePart: api.exchangePart,
+    temporalPart: api.temporalPart, bullshitPart: api.bullshitPart, bsDims, ratingLabels
+  });
+  const syn = pageDuRapport(html, "synthese");
+  const abs = pageDuRapport(html, "absurde");
+  assert.match(syn, /L(&#39;|')absurde<\/span><b>non applicable<\/b>/);
+  assert.match(abs, /non applicable/i);
+  assert.doesNotMatch(abs, /class="rp-bs-satire"/);
+  assert.doesNotMatch(abs, /class="rp-bs-case [^"]*ici"/);
+  assert.doesNotMatch(abs, /De vrais arbitrages, ça existe|Le malaise sans le grand cirque/);
+  assert.doesNotMatch(abs, /—<small> %<\/small>/);
+  assert.match(abs, /Retrouver mes 13 réponses satiriques/);
+
+  // Cas partiel : toutes les questions portant sur « dashboard » mises à « Pas concerné·e ».
+  const sansDashboard = Object.fromEntries(api.bullshitPart.questions.map((q, i) => {
+    const toucheDashboard = q.options.some((o) => o.w && o.w.dashboard > 0);
+    return [`BS${i + 1}`, toucheDashboard ? 4 : 1];
+  }));
+  const resPartiel = debugApi(completeAnswers({ overrides: sansDashboard })).calculateResults();
+  resPartiel.plans = debugApi().buildActionPlans(resPartiel);
+  assert.equal(resPartiel.bullshit.dims.dashboard, null);
+  assert.ok(Number.isFinite(resPartiel.bullshit.percent));
+  const absPartiel = pageDuRapport(composer({
+    result: resPartiel, sections: api.sections, strengthPart: api.strengthPart, exchangePart: api.exchangePart,
+    temporalPart: api.temporalPart, bullshitPart: api.bullshitPart, bsDims, ratingLabels
+  }), "absurde");
+  assert.match(absPartiel, /Dashboardologie<\/span><span class="rp-barre">[\s\S]*?<b>Non applicable<\/b>/);
+});
+
+test("audit C7 : la reprise au chargement préserve l'écran sauvegardé, filtre les alertes et synchronise l'interface", async () => {
+  const parcours = read("parcours.js");
+  const script = read("script.js");
+  // L'affichage initial ne doit pas écraser localStorage avant l'activation de la mémorisation.
+  assert.match(parcours, /reprendreMemoire\(\);\nafficher\(false\);\npretAMemoriser = true;/);
+  // restaurer() ignore toute clé alert* au lieu de rejeter la reprise.
+  assert.match(parcours, /const reponsesFiltrees = sansAlertes\(p\.reponses\);/);
+  // Le bandeau de retour résume l'état effectivement restauré (post-migration).
+  assert.match(parcours, /resumer\(instantane\(\), chapitres\.length\)/);
+  // message() cible la vue visible après une transition d'import.
+  assert.match(parcours, /const visible = parent && parent\.isConnected && !parent\.closest\("\[hidden\]"\);/);
+  // bullout:restored réinitialise aussi les bandeaux de sécurité et vise la dernière partie si tout est rempli.
+  assert.match(script, /form\.addEventListener\("bullout:restored",[\s\S]*?\.q-safety[\s\S]*?firstMissing < 0 \? Math\.max\(0, parts\.length - 1\) : firstMissing/);
+  // Contrôle fonctionnel de la couche mémoire sur une reprise fictive avec réponses d'alerte parasites.
+  const M = await import(path.join(ROOT, "memoire.js"));
+  const store = new Map();
+  const s = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+  const date = new Date("2026-12-09T12:00:00Z");
+  const prog = {
+    format: "bull-out-progression-11", versionFormation: "2026-11-11-chapitres",
+    chapitres: [...Array(11).keys()], bonnes: 11, dateDiplome: "2026-12-01", ouvert: true,
+    reponses: { A1: "2", A2: "3", alert1: "yes", alert3: "no" }
+  };
+  assert.equal(M.ecrireMemoire(s, prog, "#questionnaire", date), "garde");
+  const relu = M.lireMemoire(s, date);
+  assert.equal(relu.etat, "ok");
+  assert.equal(relu.ou, "#questionnaire");
+  assert.deepEqual(relu.progression.reponses, { A1: "2", A2: "3" });
+  assert.equal(M.resumer(relu.progression, 11), "formation terminée, diplôme obtenu, 2 réponses au questionnaire");
+});
+
