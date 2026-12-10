@@ -1899,7 +1899,7 @@
       ...result.exchangeAnswers.map((answer) => `- ${answer.question} ${answer.value}/4`),
       "",
       "Six repères complémentaires sur ton travail (RPS, hors score) :",
-      ...(result.rpsAnswers || []).map((answer) => `- ${answer.question} : ${answer.value == null ? "Non renseigné" : `${answer.value}/4`}`),
+      ...(result.rpsAnswers || []).map((answer) => `- ${answer.question} ${answer.value == null ? "Non renseigné" : `${answer.value}/4`}`),
       "",
       "Ressenti immédiat après les questions satiriques (HR, hors scores) :",
       ...(result.humorReaction?.skipped
