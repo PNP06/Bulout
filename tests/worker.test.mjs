@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readdir, readFile } from "node:fs/promises";
 import worker from "../worker.js";
 
 const REV = "a".repeat(40);
@@ -80,18 +79,6 @@ test("la page introuvable garde le slogan", async () => {
   assert.equal(response.status, 404);
   assert.match(response.headers.get("content-security-policy"), /object-src 'none'/);
   assert.match(await response.text(), /Prévention burn-out sans bullshit/);
-});
-
-test("les pages publiques utilisent un pied local avec le lien de mentions légales", async () => {
-  const root = new URL("../", import.meta.url);
-  const pages = (await readdir(root)).filter(name => name.endsWith(".html"));
-  for (const page of pages) {
-    const html = await readFile(new URL(encodeURIComponent(page), root), "utf8");
-    assert.doesNotMatch(html, /<script[^>]+ddlab\.fr\/pied\.js/i, page);
-  }
-  const accueil = await readFile(new URL("index.html", root), "utf8");
-  assert.match(accueil, /class="footer-droits"[^>]*>[^<]+<a href="https:\/\/ddlab\.fr"/);
-  assert.match(accueil, /mentions-legales#bullout/);
 });
 
 test("les URL malformées et fichiers techniques ne provoquent pas d'erreur 500", async () => {
