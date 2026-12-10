@@ -406,8 +406,9 @@ function enregistrer(btn) {
 }
 
 function message(el, msg) {
-  const parent = el.closest(".fo-rail-file, .fo-pause, .fo-gate-choix section, .fo-page, #questionnaire");
-  const zone = parent?.querySelector(".file-status");
+  const parent = el?.closest?.(".fo-rail-file, .fo-pause, .fo-gate-choix section, .fo-page, #questionnaire");
+  const visible = parent && parent.isConnected && !parent.closest("[hidden]");
+  const zone = (visible ? parent : vues.find(v => !v.hidden))?.querySelector(".file-status");
   if (zone) zone.textContent = msg;
 }
 
@@ -529,17 +530,18 @@ function restaurer(p) {
     (p.bonnes === examen.length ? dateValide(p.dateDiplome) : p.dateDiplome === null && !p.ouvert) &&
     p.reponses && typeof p.reponses === "object" && !Array.isArray(p.reponses);
   if (!sansErreur) throw new Error("Ce fichier ne correspond pas à une progression Bull-Out valide.");
+  const reponsesFiltrees = sansAlertes(p.reponses);
   const tous = controles();
-  const selections = Object.entries(p.reponses).map(([nom, valeur]) => tous.find(r => r.name === nom && r.value === String(valeur)));
+  const selections = Object.entries(reponsesFiltrees).map(([nom, valeur]) => tous.find(r => r.name === nom && r.value === String(valeur)));
   if (selections.some(r => !r) || (selections.length && !p.ouvert)) throw new Error("Les réponses de ce fichier sont illisibles.");
-  form.reset();
-  selections.forEach(r => r.checked = true);
-  form.dispatchEvent(new Event("bullout:restored"));
   acquis = new Set(p.chapitres);
   bonnes = p.bonnes;
   ouvert = p.ouvert;
   dateDiplome = p.dateDiplome;
   prenom = "";
+  form.reset();
+  selections.forEach(r => r.checked = true);
+  form.dispatchEvent(new Event("bullout:restored"));
   window.BullOutRestauration = { ancienFormat: formatOriginal, reponsesARelire };
   return ouvert ? "#questionnaire" : dateDiplome ? "#diplome" : prochaine() < 0 ? "#quiz-final" : acquis.size ? ancre(prochaine()) : "#formation";
 }
@@ -699,7 +701,7 @@ function bandeauRetour(memoire, destination) {
   const relire = migration?.reponsesARelire ? ` Le questionnaire a changé depuis : ${migration.reponsesARelire} question(s) sont à renseigner de nouveau.` : "";
   window.BullOutRestauration = null;
   const html = `<aside class="memoire-retour" aria-labelledby="memoire-retour-t"><div class="memoire-retour-in">
-    <p id="memoire-retour-t"><b>Bon retour.</b> Ta progression est gardée dans ce navigateur (dernière sauvegarde le ${quand}) : ${resumer(memoire.progression, chapitres.length)}.${relire}</p>
+    <p id="memoire-retour-t"><b>Bon retour.</b> Ta progression est gardée dans ce navigateur (dernière sauvegarde le ${quand}) : ${resumer(instantane(), chapitres.length)}.${relire}</p>
     <div class="memoire-retour-actions"><a class="button primary" href="${destination}" data-memoire-reprendre>Reprendre où tu en étais</a><button type="button" class="button secondary" data-memoire-effacer>Recommencer</button></div>
     <p class="memoire-retour-note">Appareil partagé ? « Recommencer » efface tout de ce navigateur. Les réponses d’alerte ne sont jamais gardées.</p></div></aside>`;
   $("#contenu").insertAdjacentHTML("afterbegin", html);
@@ -729,5 +731,5 @@ function reprendreMemoire() {
 $(".parcours-tools", questionnaire)?.insertAdjacentHTML("afterend", memoireHTML());
 document.documentElement.dataset.memoire = stockage && sauvegardeActive(stockage) ? "active" : "inactive";
 reprendreMemoire();
-pretAMemoriser = true;
 afficher(false);
+pretAMemoriser = true;

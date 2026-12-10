@@ -29,12 +29,13 @@
   function scoreAbsurde(result) {
     const bs = result && result.bullshit;
     if (!bs || bs.skipped || bs.version !== VERSION_BS || !Number.isFinite(bs.percent)) {
-      return { n: null, mot: "non renseigné", lignes: [] };
+      const nonApplicable = Boolean(bs && !bs.skipped && bs.version === VERSION_BS && bs.concerned === 0);
+      return { n: null, mot: nonApplicable ? "non applicable" : "non renseigné", lignes: [] };
     }
     const n = cran(bs.percent);
     const lignes = Object.keys(LIBELLES)
-      .map((key) => ({ key, pc: Number(bs.dims && bs.dims[key]) || 0 }))
-      .filter((d) => d.pc >= 25)
+      .map((key) => ({ key, pc: Number.isFinite(bs.dims && bs.dims[key]) ? Number(bs.dims[key]) : null }))
+      .filter((d) => d.pc !== null && d.pc >= 25)
       .sort((a, b) => b.pc - a.pc)
       .slice(0, 3)
       .map((d) => ({ label: LIBELLES[d.key], mot: MOTS[cran(d.pc)], court: FREQ[cran(d.pc)], n: cran(d.pc) }));

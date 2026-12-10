@@ -198,6 +198,54 @@ try {
     assert.deepEqual(erreurs, []);
   });
 
+  await etape("audit C7 : reprise fictive au chargement sans écraser l'écran sauvegardé, alertes ignorées et interface synchronisée", async () => {
+    const horodatage = new Date(Date.now() - 3600 * 1000).toISOString();
+    await page.evaluate(({ k, t }) => localStorage.setItem(k, JSON.stringify({
+      v: 1, le: t, ou: "#chapitre-3",
+      progression: {
+        format: "bull-out-progression-11", versionFormation: "2026-11-11-chapitres",
+        versionQuestions: "2026-11-rps-v1", versionBullshitometre: "2026-11-bs-v3",
+        versionReactionHumour: "2026-11-hr-v2", versionReactionAbsurde: "2026-11-ra-v1",
+        chapitres: [0, 1], bonnes: 0, dateDiplome: null, ouvert: false, reponses: {}
+      }
+    })), { k: CLE, t: horodatage });
+    await aller("");
+    const m = await memoire();
+    assert.equal(m.ou, "#chapitre-3", "le chargement initial ne doit pas écraser l'écran sauvegardé");
+    assert.equal(m.le, horodatage, "le chargement initial ne doit pas écraser la date de sauvegarde");
+
+    // Reprise partielle du questionnaire (A1..A6 + B1..B2 + clé alert1 parasite ignorée).
+    await page.evaluate(k => localStorage.setItem(k, JSON.stringify({
+      v: 1, le: new Date().toISOString(), ou: "#questionnaire",
+      progression: {
+        format: "bull-out-progression-11", versionFormation: "2026-11-11-chapitres",
+        versionQuestions: "2026-11-rps-v1", versionBullshitometre: "2026-11-bs-v3",
+        versionReactionHumour: "2026-11-hr-v2", versionReactionAbsurde: "2026-11-ra-v1",
+        chapitres: [...Array(11).keys()], bonnes: 11, dateDiplome: "2026-12-01", ouvert: true,
+        reponses: { A1: "2", A2: "2", A3: "2", A4: "2", A5: "2", A6: "2", B1: "1", B2: "3", alert1: "yes" }
+      }
+    })), CLE);
+    await aller("#questionnaire");
+    assert.equal(await page.locator("#progress-count").textContent(), "8");
+    assert.equal(await page.locator('input[name^="alert"]:checked').count(), 0);
+    assert.equal(await page.locator('[data-part="B"]').isVisible(), true);
+    assert.equal(await page.locator("#item-B3").isVisible(), true);
+    assert.match(await page.locator(".memoire-retour").innerText(), /8 réponses au questionnaire/);
+  });
+
+  await etape("audit C1 : sur le bullshitomètre (5 choix), la touche 5 sélectionne « Pas concerné·e » et 0 est ignorée", async () => {
+    await page.evaluate(() => {
+      const parties = [...document.querySelectorAll(".question-section")];
+      const index = parties.findIndex(partie => partie.dataset.part === "BS");
+      document.querySelector('.q-rail-left button[data-go="' + index + '"]').click();
+    });
+    await page.locator("#item-BS1").waitFor({ state: "visible" });
+    await page.keyboard.press("0");
+    assert.equal(await page.locator('input[name="BS1"]:checked').count(), 0);
+    await page.keyboard.press("5");
+    assert.equal(await page.locator('input[name="BS1"][value="4"]').isChecked(), true);
+  });
+
   await etape("aucune erreur JavaScript", async () => assert.deepEqual(erreurs, []));
 } finally {
   await browser.close();
